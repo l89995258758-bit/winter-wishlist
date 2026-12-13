@@ -65,7 +65,7 @@ addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{const w=VP.w,l=
 <div class="loader" id="loader"><svg class="flake" viewBox="0 0 24 24" fill="none" stroke="#e9c9a4" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7"/><path d="M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5M3.6 10.4l3.4-.9-.9-3.4M20.4 13.6l-3.4.9.9 3.4M6.1 17.9l.9-3.4-3.4-.9M17.9 6.1l-.9 3.4 3.4.9"/></svg><p>Готовим зимнюю сказку…</p></div>
 
 <style>
-#intro{position:relative;height:540vh}
+#intro{position:relative;height:330vh}   /* 100 экран + 140 письмо + 90 ключ */
 .dark{z-index:5;inset:0;width:100%;height:100%;background:#0a0203;opacity:0;pointer-events:none}
 .fl .smk{position:absolute;left:50%;bottom:70%;width:90%;height:320%;translate:-50% 0;border-radius:50%;background:radial-gradient(ellipse 35% 50% at 50% 75%,rgba(220,210,200,.6),transparent 72%);filter:blur(1.5px);opacity:0;transform-origin:50% 100%}
 .stage{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:#1a0803;contain:strict}
@@ -169,7 +169,7 @@ addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{const w=VP.w,l=
 </button>
 
 <style>
-#door{position:relative;z-index:2;height:450vh;margin-top:-250vh;pointer-events:none}
+#door{position:relative;z-index:2;height:310vh;margin-top:-190vh;pointer-events:none}
 #door .dstage{pointer-events:auto}
 .sparks{position:fixed;inset:0;z-index:14;pointer-events:none;display:none}
 .cu{position:fixed;inset:0;z-index:16;pointer-events:none;display:none;overflow:hidden;background:#2a0a0c}
@@ -634,7 +634,7 @@ function draw(p,force){
 }
 const envParts=[...env.children].filter(el=>el!==letter&&el!==dim);
 // ---------- after the letter: candles go out, only the key glows (shared timeline with the door) ----------
-window.wlPullLen=()=>VP.lvh*1.5;
+window.wlPullLen=()=>VP.lvh*.9;
 // first half replays the letter→key→door part at its old pace; .5–.84 is the close-up; then the camera pulls back
 window.wlRemap=t=>t;
 let tP=0,tPt=0,pulling=false;
@@ -680,7 +680,7 @@ Promise.race([
 function loadDoor(){document.querySelectorAll('img[data-src]').forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src')})}
 window.loadSiteNow=()=>loadSite();
 function loadSite(){const f=$('enterIf');if(!f.getAttribute('src'))f.src=f.dataset.src}
-addEventListener('scroll',()=>{const i=document.getElementById('intro');if(scrollY>i.offsetHeight-innerHeight*3.4)loadSite()},{passive:true});
+addEventListener('scroll',()=>{const i=document.getElementById('intro');if(scrollY>(i.offsetHeight-innerHeight-wlPullLen())*.5)loadSite()},{passive:true});
 addEventListener('vpchange',layout);
 document.fonts&&document.fonts.ready.then(()=>{if(H)layout()});
 }
