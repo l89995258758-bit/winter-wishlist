@@ -117,7 +117,7 @@ body.mine .fpick{display:none}
 .fsheet::before{content:'';position:absolute;left:0;right:0;top:0;height:120px;background:url(frost.webp) center top/600px;opacity:.45;mix-blend-mode:screen;pointer-events:none}
 .fsheet .close{top:16px;right:16px}
 .fhead{position:relative;padding:28px 28px 16px;display:flex;flex-direction:column;gap:16px}
-.fhead h2{margin:0;font-size:1.75rem;line-height:1.2;font-weight:500;color:var(--ink)}.fhead h2 span{color:var(--ink-2);font-weight:400}
+.fhead h2{margin:0;padding-right:52px;font-size:1.75rem;line-height:1.2;font-weight:500;color:var(--ink)}.fhead h2 span{color:var(--ink-2);font-weight:400}
 .fsearch{display:flex;align-items:center;gap:10px;height:52px;padding:0 16px;border-radius:var(--r-lg);background:#fff;border:1.5px solid var(--row-bg);color:var(--ink-2);transition:border-color .2s}
 .fsearch:focus-within{border-color:var(--btn-start)}
 .fsearch input{all:unset;flex:1;font-size:1rem;color:var(--ink)}
@@ -146,6 +146,7 @@ body.mine .fpick{display:none}
 .ball.more .ini{color:#011f5a;text-shadow:0 1px 2px rgba(255,255,255,.9);font-size:.9375rem}
 .ball:hover .orb{transform:scale(1.06)}
 @media (max-width:420px){.ball .orb{width:48px;height:60px}.ball .ini{font-size:.9375rem}}
+@media (max-height:500px){.dock{width:64px;margin-left:-32px;bottom:calc(8px + env(safe-area-inset-bottom,0px))}}
 /* плавная смена вишлиста */
 #h1,#lead,#heroBox,#grid,#myGrid,.me{transition:opacity .38s ease,transform .45s cubic-bezier(.2,.8,.2,1),filter .38s ease}
 body.swap-out #h1,body.swap-out #lead,body.swap-out #heroBox,body.swap-out #grid,body.swap-out #myGrid,body.swap-out .me{opacity:0;transform:translateY(12px);filter:blur(6px)}

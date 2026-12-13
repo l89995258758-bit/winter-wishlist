@@ -52,6 +52,7 @@ body{background:linear-gradient(180deg,var(--top),var(--bottom));font-family:'Ro
   .tag svg{width:20px;height:20px}
 }
 @media (max-width:360px){.tag{padding:0 10px;font-size:.875rem}.tabs{gap:8px}}
+@media (max-height:500px){:root{--bar:90px;--gh:52px}.tag{height:42px;margin-top:40px;font-size:.875rem}.tag::before,.tag::after{top:-18px;height:19px}.mute,.again{top:4px}}
 
 /* ---------- кнопка «Открытка заново»: сургучная печать висит на гирлянде ---------- */
 .again{all:unset;box-sizing:border-box;position:absolute;z-index:2;top:6px;right:14px;display:flex;align-items:center;gap:8px;cursor:pointer;border-radius:999px;padding:4px 4px 4px 14px;
