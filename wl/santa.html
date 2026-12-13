@@ -55,6 +55,7 @@ body{margin:0;min-height:100svh;background:linear-gradient(180deg,var(--page-top
 </head>
 <body>
 <script src="sfx.js"></script>
+<script>addEventListener('message',(e)=>{const d=e.data;if(d&&typeof d.wlShow==='boolean')window.__wlHidden=!d.wlShow});</script>
 <canvas id="snow" aria-hidden="true"></canvas>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div class="page"><div class="stage">
@@ -91,7 +92,7 @@ body.ward .hbud{display:flex}.hbud b,.dinfo b{color:var(--ink);font-weight:700;w
 </style>
 <header>
   <h1>Тайный Санта</h1>
-  <button type="button" class="hero boxbtn" id="heroBox" aria-label="Открыть коробку с подарками" tabindex="-1"><div class="box"><img class="body" src="body.png" alt=""><div class="stars"></div><img class="lid" src="lid.png" alt=""><span class="bn"></span></div></button>
+  <button type="button" class="hero boxbtn" id="heroBox" aria-label="Открыть коробку с подарками" tabindex="-1"><div class="box"><img class="body" src="body.webp" alt=""><div class="stars"></div><img class="lid" src="lid.webp" alt=""><span class="bn"></span></div></button>
   <div class="hbud" id="heroBudget" aria-live="polite"></div>
   <p class="lead">Соберите друзей, договоритесь о бюджете и доверьте коробке решить, кто кому дарит. Имена остаются в секрете до самого праздника.</p>
 </header>
@@ -347,7 +348,7 @@ body.ward .toast{bottom:150px}
 @media (max-width:600px){#dockBtn{width:84px}.calc b{font-size:1.125rem}.dinfo{font-size:0.8125rem}}
 @media (max-height:500px){#dockBtn{width:60px}.dock{bottom:8px}.dinfo{padding:6px 10px;margin-bottom:4px}}
 </style>
-<div class="dock" id="dock"><button type="button" class="boxbtn" id="dockBtn" aria-label="Открыть коробку с подарками"><div class="box"><img class="body" src="body.png" alt=""><div class="stars"></div><img class="lid" src="lid.png" alt=""><span class="bn"></span></div></button><div class="dinfo" id="dockInfo" aria-live="polite"></div></div>
+<div class="dock" id="dock"><button type="button" class="boxbtn" id="dockBtn" aria-label="Открыть коробку с подарками"><div class="box"><img class="body" src="body.webp" alt=""><div class="stars"></div><img class="lid" src="lid.webp" alt=""><span class="bn"></span></div></button><div class="dinfo" id="dockInfo" aria-live="polite"></div></div>
 <div id="modal"></div>
 <style>
 .toast{position:fixed;left:50%;bottom:24px;translate:-50% 20px;z-index:50;max-width:calc(100vw - 32px);padding:14px 20px;border-radius:14px;background:rgba(23,19,18,.86);color:#fcf6ec;font-size:0.9375rem;font-weight:500;opacity:0;pointer-events:none;transition:opacity .3s,translate .3s}
@@ -605,7 +606,7 @@ function renderWard() {
       <div class="whead"><h2>Вишлист ${esc(w.gen)}</h2><label class="sw"><input type="checkbox" id="onlyB" ${S.onlyB ? 'checked' : ''}><span></span>Только в бюджете</label></div>
       <p class="sub">Клади в коробку сколько угодно подарков, пока сумма укладывается в лимит ${rub(S.budget)}. Бронь видят все, кроме ${esc(w.gen)}.</p>
       <div class="grid">${list.map(({ g, i, inBox, over, tight }) => `<div class="gift ${over ? 'over' : ''} ${tight ? 'tight' : ''} ${inBox ? 'booked' : ''}">
-        <img class="photo" src="${g.img}" alt="${esc(g.name)}">${over ? '<span class="flag">Дороже лимита</span>' : ''}
+        <img class="photo" src="${g.img}" alt="${esc(g.name)}" loading="lazy" decoding="async">${over ? '<span class="flag">Дороже лимита</span>' : ''}
         <span class="gt">${esc(g.name)}</span><span class="gs">${esc(g.short)}</span><span class="gp">${rub(g.price)}</span>
         ${inBox ? `<button type="button" class="btn gold" data-book="${i}" aria-label="Убрать из коробки: ${esc(g.name)}">В коробке ✓</button>` : over ? '<button type="button" class="btn" disabled>Вне бюджета</button>' : tight ? `<button type="button" class="btn" disabled>Не хватает ${rub(g.price - left)}</button>` : `<button type="button" class="btn" data-book="${i}">Добавить в коробку</button>`}</div>`).join('')}</div>
       <p class="sample">Вишлист и подсказки — пример для демонстрации.</p>
@@ -669,7 +670,7 @@ function renderBox(landing) {
   document.querySelectorAll('.boxbtn .box').forEach((b) => {
     b.classList.toggle('has', n > 0);
     b.querySelector('.bn').textContent = n;
-    b.querySelector('.stars').innerHTML = SPOTS.slice(0, visible).map((p, k) => `<img class="${landing && k >= shown ? 'pop' : ''}" src="star.png" alt="" style="left:${p.l};top:${p.t};width:${p.w};transform:rotate(${p.r});--r:${p.r}">`).join('');
+    b.querySelector('.stars').innerHTML = SPOTS.slice(0, visible).map((p, k) => `<img class="${landing && k >= shown ? 'pop' : ''}" src="star.webp" alt="" style="left:${p.l};top:${p.t};width:${p.w};transform:rotate(${p.r});--r:${p.r}">`).join('');
     if (landing) { b.classList.remove('land'); void b.offsetWidth; b.classList.add('land'); }
   });
   shown = visible;
@@ -717,7 +718,7 @@ function addToBox(i, btn) {
     toast(`«${g.name}» в коробке. ${left > 0 ? 'Можно добавить ещё на ' + rub(left) : 'Лимит набран'}`);
   };
   if (RM) return land();
-  const star = document.createElement('img'); star.src = 'star.png'; star.alt = '';
+  const star = document.createElement('img'); star.src = 'star.webp'; star.alt = '';
   star.style.cssText = 'position:fixed;left:0;top:0;width:52px;margin:-26px 0 0 -26px;z-index:70;pointer-events:none;filter:drop-shadow(0 0 10px rgba(246,194,103,.8))';
   document.body.appendChild(star);
   const mx = (sx + ex) / 2, my = Math.min(sy, ey) - Math.min(220, 60 + Math.hypot(ex - sx, ey - sy) * .25);
@@ -738,7 +739,7 @@ function openPanel() {
   $('#modal').innerHTML = `<div class="ov" id="ov"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="pt"${again ? ' style="animation:none"' : ''}>
     <button type="button" class="x pclose" data-close aria-label="Закрыть">×</button>
     <div class="phead">${ICON_GIFT}<h2 id="pt">Подарки для ${esc(w.gen)}${n ? ` · ${n}` : ''}</h2></div>
-    ${n ? `<ul class="plist">${rows}</ul>` : `<div class="pempty"><div class="art" aria-hidden="true"><img class="b" src="body.png" alt=""><img class="l" src="lid.png" alt=""></div><h3>В коробке пока нет подарков</h3><p>Добавь подарок из вишлиста ${esc(w.gen)}, и он появится здесь.</p><button type="button" class="btn" data-close>Перейти к вишлисту</button></div>`}
+    ${n ? `<ul class="plist">${rows}</ul>` : `<div class="pempty"><div class="art" aria-hidden="true"><img class="b" src="body.webp" alt=""><img class="l" src="lid.webp" alt=""></div><h3>В коробке пока нет подарков</h3><p>Добавь подарок из вишлиста ${esc(w.gen)}, и он появится здесь.</p><button type="button" class="btn" data-close>Перейти к вишлисту</button></div>`}
     <div class="calc"><div class="cc">
       <div><span>Лимит группы</span><b>${rub(S.budget)}</b></div>
       <div><span>Набрано · ${n} ${plural(n, 'подарок', 'подарка', 'подарков')}</span><b>${rub(B.sum)}</b></div>
@@ -760,12 +761,13 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#ov')) closePa
 /* ---------- снег и искры ---------- */
 const sn = $('#snow'), SX = sn.getContext('2d'), fx = $('#fx'), FX = fx.getContext('2d'); let flakes = [];
 function size() {
-  const d = Math.min(devicePixelRatio || 1, 2);
+  const d = innerWidth < 760 ? 1 : Math.min(devicePixelRatio || 1, 2);
   [[sn, SX], [fx, FX]].forEach(([c, x]) => { c.width = innerWidth * d; c.height = innerHeight * d; x.setTransform(d, 0, 0, d, 0, 0); });
-  flakes = Array.from({ length: Math.round(innerWidth / 14) }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 1 + Math.random() * 2.6, v: .25 + Math.random() * .6, ph: Math.random() * 6, a: .4 + Math.random() * .5 }));
+  flakes = Array.from({ length: Math.round(innerWidth / (innerWidth < 760 ? 24 : 14)) }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 1 + Math.random() * 2.6, v: .25 + Math.random() * .6, ph: Math.random() * 6, a: .4 + Math.random() * .5 }));
   if (RM) drawSnow(0);
 }
 function drawSnow(t) {
+  if (window.__wlHidden) { if (!RM) requestAnimationFrame(drawSnow); return; }
   SX.clearRect(0, 0, innerWidth, innerHeight); SX.fillStyle = '#fff';
   for (const f of flakes) {
     if (!RM) { f.y += f.v; f.x += Math.sin(t / 1600 + f.ph) * .3; if (f.y > innerHeight + 5) { f.y = -5; f.x = Math.random() * innerWidth; } }

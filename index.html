@@ -7,9 +7,9 @@
 <meta name="claude:search" content="Новогодняя страница виш-листа с анимацией по скроллу. Сначала видна замочная скважина в бордовом бархате, за ней ёлка со свечами; при прокрутке камера влетает в скважину к конверту с сургучной печатью, печать отклеивается и падает, клапан открывается и выезжает письмо-приветствие. За дверью открывается вишлист с зимним переключателем: мой список, вишлисты друзей и Тайный Санта. Похоже на интерактивную рождественскую открытку.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Lora:wght@400;500&family=Pinyon+Script&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Lora:wght@400;500&family=Pinyon+Script&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Lora:wght@400;500&family=Pinyon+Script&family=Inter:wght@400;500;600;700&display=swap"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Lora:wght@400;500&family=Pinyon+Script&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Lora:wght@400;500&family=Pinyon+Script&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Lora:wght@400;500&family=Pinyon+Script&display=swap"></noscript>
 <style>
 /* VOICE: тёплая рождественская сказка, тихо и бережно
    IDEA: подглядываем в замочную скважину и получаем письмо
@@ -217,7 +217,8 @@ addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{const w=VP.w,l=
   background:radial-gradient(circle,#fffdf0 0 14%,rgba(255,215,130,.9) 28%,rgba(255,170,60,.3) 52%,transparent 70%);
   animation:tw var(--d,2s) ease-in-out var(--dl,0s) infinite}
 .dvig{inset:0;width:100%;height:100%;pointer-events:none;background:radial-gradient(80% 100% at 50% 55%,transparent 50%,rgba(8,0,1,.7))}
-.snowc{pointer-events:none;display:none} /* снег только позади элементов: свой снег у страницы за дверью */
+.snowc{pointer-events:none;display:none}
+body.passed #intro .stage,body.passed #door .dstage,body.passed .keyc,body.passed #keyin,body.passed #sparks,body.passed #cu{display:none!important} /* снег только позади элементов: свой снег у страницы за дверью */
 .dblue{inset:0;width:100%;height:100%;background:linear-gradient(180deg,#b2ccf9,#c9defb);opacity:0}
 </style>
 <div class="keyc" id="keyc"><div class="keyl" id="keyl"><div class="glint"></div>
@@ -257,7 +258,7 @@ addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{const w=VP.w,l=
 #enter iframe{position:absolute;left:var(--sl);top:var(--st);width:calc(100% - var(--sl) - var(--sr));height:calc(100% - var(--st) - var(--sb));border:0;display:block;transform-origin:0 0;will-change:transform;pointer-events:none}
 #enter.live iframe{pointer-events:auto}
 </style>
-<div id="enter"><iframe id="enterIf" src="wl/index.html" title="Вишлист и Тайный Санта" loading="eager"></iframe></div>
+<div id="enter"><iframe id="enterIf" data-src="wl/index.html" title="Вишлист и Тайный Санта" loading="eager"></iframe></div>
 
 <script>
 {
@@ -340,7 +341,7 @@ function draw(q,force){
   if(q>.97&&!passed)passDoor();
 }
 // экран за дверью: точка проёма C совпадает с центром экрана; k растёт от «вид сквозь проём» до 1
-const enterEl=$('enter'),enterIf=$('enterIf');
+const enterEl=$('enter'),enterIf=$('enterIf'),introStage=$('stage');let lastEv=null;
 function placeEnter(tx,ty,sc,zoomPull,kz){
   const k0=Math.max(hw/vw,hh/H)*zoomPull, k=lerp(k0,1,kz);
   const Cx=tx+(hx+hw/2)*sc, Cy=ty+(hy+hh*.48)*sc;
@@ -351,12 +352,12 @@ function placeEnter(tx,ty,sc,zoomPull,kz){
 // прошли сквозь дверь — открытка закончилась: назад прокруткой не вернуться, только кнопкой «Открытка заново»
 let passed=false;
 function lockScroll(on){document.documentElement.style.overflow=on?'hidden':'';document.body.style.overflow=on?'hidden':''}
-function passDoor(){passed=true;lockScroll(true)}
+function passDoor(){passed=true;lockScroll(true);document.body.classList.add('passed')}
 const fadeOv=document.createElement('div');fadeOv.style.cssText='position:fixed;inset:0;z-index:70;background:#150705;opacity:0;pointer-events:none;transition:opacity .45s ease';document.body.appendChild(fadeOv);
 function replay(){
   fadeOv.style.pointerEvents='auto';fadeOv.style.opacity=1;
   setTimeout(()=>{
-    passed=false;lockScroll(false);
+    passed=false;lockScroll(false);document.body.classList.remove('passed');
     enterEl.classList.remove('live');enterEl.style.visibility='hidden';stage.style.pointerEvents='';
     cur=0;last=-1;tP=0;window.introReset&&window.introReset();
     scrollTo({top:0,behavior:'instant'});
@@ -472,6 +473,7 @@ function pullDoor(t){
 }
 let dLast=0;
 function loop(t){
+  if(passed){requestAnimationFrame(loop);return}   // за дверью открытка спит
   // time-based smoothing: the same feel at 30, 60 or 120 fps, never lagging behind on slow screens
   const dt=dLast?Math.min(.1,(t-dLast)/1000):1/60;dLast=t;const A=1-Math.exp(-dt/.2),Am=1-Math.exp(-dt/.27);
   const r=door.getBoundingClientRect(),D=wlPullLen();
@@ -484,12 +486,13 @@ function loop(t){
     cur+=(target-cur)*A;if(Math.abs(target-cur)<1e-4)cur=target;
     mx+=(tmx-mx)*Am;draw(cur);
     // снег идёт всегда, пока виден, — никогда не замирает
-    sA.step(1,.15);sB.step(1);
   }
   $('sound').classList.toggle('gone',tP>=1&&cur>.9);
   window.doorOpening=passed||(tP>=1&&cur>=T.unlock[0]);
   // страница за дверью появляется только когда створки начинают открываться
-  enterEl.style.visibility=(tP>=1&&cur>=T.open[0])?'visible':'hidden';
+  const ev=(tP>=1&&cur>=T.open[0]);enterEl.style.visibility=ev?'visible':'hidden';
+  if(ev!==lastEv){lastEv=ev;try{enterIf.contentWindow.postMessage({wlActive:ev},'*')}catch(e){}}
+  introStage.style.visibility=tP>=1?'hidden':'';   // ёлка закрыта дверью — не рисуем её
   requestAnimationFrame(loop);
 }
 if(reduce){door.style.height='100vh';door.style.marginTop='0'}
@@ -589,6 +592,7 @@ soundBtn.addEventListener('click',()=>{
 // звук общий с сайтом за дверью: кнопка там и кнопка здесь — одно и то же
 function shareSound(){const f=document.getElementById('enterIf');try{f&&f.contentWindow.postMessage({wlSound:soundOn},'*')}catch(e){}}
 document.getElementById('enterIf').addEventListener('load',shareSound);
+document.getElementById('enterIf').addEventListener('load',()=>{try{document.getElementById('enterIf').contentWindow.postMessage({wlActive:document.getElementById('enter').style.visibility==='visible'},'*')}catch(e){}});
 addEventListener('message',e=>{const d=e.data;if(d&&typeof d.soundSet==='boolean'&&d.soundSet!==soundOn){
   try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(err){}
   soundOn=d.soundSet;soundBtn.setAttribute('aria-pressed',soundOn);soundBtn.classList.add('used');}});
@@ -664,6 +668,7 @@ function pull(t){
 }
 let iLast=0;
 function loop(ts){
+  if(document.body.classList.contains('passed')){requestAnimationFrame(loop);return}
   const dt=iLast&&ts?Math.min(.1,(ts-iLast)/1000):1/60;if(ts)iLast=ts;const A=1-Math.exp(-dt/.2),Am=1-Math.exp(-dt/.27);
   const r=intro.getBoundingClientRect(),D=wlPullLen(),span=intro.offsetHeight-H-D;
   target=reduce?1:cl(-r.top/span);
@@ -683,7 +688,11 @@ const imgs=[...intro.querySelectorAll('img')];
 Promise.race([
   Promise.all([...imgs.map(i=>i.decode().catch(()=>{})),document.fonts.ready]),
   new Promise(r=>setTimeout(r,7000))
-]).then(()=>{layout();$('loader').classList.add('done');requestAnimationFrame(loop)});
+]).then(()=>{layout();$('loader').classList.add('done');requestAnimationFrame(loop);
+  // сайт за дверью начинает грузиться чуть позже, когда открытка уже на экране
+  setTimeout(loadSite,1500)});
+function loadSite(){const f=$('enterIf');if(!f.getAttribute('src'))f.src=f.dataset.src}
+addEventListener('scroll',()=>{if(scrollY>innerHeight)loadSite()},{passive:true});
 addEventListener('vpchange',layout);
 document.fonts&&document.fonts.ready.then(()=>{if(H)layout()});
 }

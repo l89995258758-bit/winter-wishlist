@@ -107,6 +107,7 @@ body.mine .fpick{display:none}
 #iceFx{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
 .fb{position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;background:rgba(230,240,255,.12);-webkit-backdrop-filter:blur(16px) saturate(1.1);backdrop-filter:blur(16px) saturate(1.1)}
 #grid.icing{pointer-events:none}
+@media (max-width:1100px){.fb{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(225,236,252,.9)}}
 /* шар «Все друзья» — морозный, серебристый */
 .ball.more .orb{color:#011f5a;font-size:.9375rem;background:radial-gradient(circle at 34% 30%,#fff 0,#eef4ff 30%,#c9dcfb 65%,#8fb0ea 100%);box-shadow:inset -6px -8px 14px rgba(57,77,206,.25),0 6px 14px rgba(1,16,48,.15)}
 .ball.more .orb::before{content:'';position:absolute;inset:0;border-radius:50%;background:url(frost.webp) center/220%;opacity:.35;mix-blend-mode:screen}
@@ -433,6 +434,7 @@ a.shop{cursor:pointer}
 </div>
 <div class="dock" id="dock"><div id="dockAnim"><div id="dockBob" class="shadow"><button type="button" class="boxbtn" id="dockBtn" aria-label="Мои подарки"></button></div></div></div>
 <script src="sfx.js"></script>
+<script>addEventListener('message',(e)=>{const d=e.data;if(d&&typeof d.wlShow==='boolean')window.__wlHidden=!d.wlShow});</script>
 <canvas id="iceFx" aria-hidden="true"></canvas>
 <div id="fxLayer"></div>
 <div id="modalRoot"></div>
@@ -558,9 +560,9 @@ addEventListener('hashchange', () => go(location.hash.slice(1), true));
 /* ---------- коробка ---------- */
 function boxMarkup() {
   return `<div class="box"><div class="flash"></div>
-    <img class="body" src="body.png" alt="">
+    <img class="body" src="body.webp" alt="">
     <div class="stars"></div>
-    <img class="lid" src="lid.png" alt="">
+    <img class="lid" src="lid.webp" alt="">
     <span class="badge">0</span></div>`;
 }
 const heroBox = $('#heroBox'), dock = $('#dock'), dockAnim = $('#dockAnim'), dockBob = $('#dockBob');
@@ -586,7 +588,7 @@ function renderBoxes(landing) {
     for (let i = live.length; i < visible; i++) {
       const sp = SPOTS[i];
       const img = document.createElement('img');
-      img.className = 'in-star'; img.src = 'star.png'; img.alt = '';
+      img.className = 'in-star'; img.src = 'star.webp'; img.alt = '';
       Object.assign(img.style, { left: sp.left, top: sp.top, width: sp.size, transform: `rotate(${sp.rot})` });
       img.style.setProperty('--r', sp.rot);
       stars.appendChild(img);
@@ -629,7 +631,7 @@ const grid = $('#grid');
 const cardHTML = (d) => `
   <div class="card" data-id="${d.id}">
     <button type="button" class="open" aria-label="Подробнее: ${d.name}">
-      <img class="photo" src="${d.img}" alt="${d.name}">
+      <img class="photo" src="${d.img}" alt="${d.name}" loading="lazy" decoding="async">
       <span class="title one">${d.name}</span>
       <span class="short one">${d.short}</span>
       <span class="price">${d.price}</span>
@@ -691,7 +693,7 @@ async function reserve(id) {
     const size = i === 0 ? 56 : 26 - i * 4;
     const el = document.createElement('div');
     el.className = 'fx';
-    el.innerHTML = `<div class="fy"><div class="arc" style="opacity:${i === 0 ? 1 : 0.7 - i * 0.15}"><img class="spin" src="star.png" alt="" style="width:${size}px;margin:${-size / 2}px 0 0 ${-size / 2}px"></div></div>`;
+    el.innerHTML = `<div class="fy"><div class="arc" style="opacity:${i === 0 ? 1 : 0.7 - i * 0.15}"><img class="spin" src="star.webp" alt="" style="width:${size}px;margin:${-size / 2}px 0 0 ${-size / 2}px"></div></div>`;
     Object.entries({ '--sx': sx + 'px', '--sy': sy + 'px', '--ex': ex + 'px', '--ey': ey + 'px', '--arc': arc + 'px', '--endo': i === 0 ? 1 : 0 })
       .forEach(([k, v]) => el.style.setProperty(k, v));
     el.querySelectorAll('*').forEach((n) => (n.style.animationDelay = delay + 'ms'));
@@ -764,12 +766,12 @@ function rowHTML(d, i) {
       <div class="side">
         <button type="button" class="add unbox" data-unbox="${d.id}" aria-label="Убрать из коробки: ${d.name}">Убрать</button>
       </div>
-      <img class="pluck" src="star.png" alt="" style="animation-delay:${280 + i * 110}ms">
+      <img class="pluck" src="star.webp" alt="" style="animation-delay:${280 + i * 110}ms">
     </div></div>`;
 }
 function emptyHTML() {
   return `<div class="empty">
-    <div class="art" aria-hidden="true"><img class="eb" src="body.png" alt=""><img class="el" src="lid.png" alt=""></div>
+    <div class="art" aria-hidden="true"><img class="eb" src="body.webp" alt=""><img class="el" src="lid.webp" alt=""></div>
     <h3>В коробке пока нет подарков</h3>
     <p>Добавьте подарок из вишлиста, и он появится здесь.</p>
     <button type="button" class="add" data-back="1">Перейти к вишлисту</button>
@@ -852,7 +854,7 @@ async function unbox(id, btn) {
   const item = $('.gitem', wrap);
   const pr = $('.ph', item).getBoundingClientRect();
   const rel = document.createElement('img');
-  rel.className = 'release'; rel.src = 'star.png'; rel.alt = '';
+  rel.className = 'release'; rel.src = 'star.webp'; rel.alt = '';
   Object.assign(rel.style, { position: 'fixed', left: pr.left + pr.width / 2 + 'px', top: pr.top + pr.height / 2 + 'px', zIndex: 61 });
   $('#fxLayer').appendChild(rel);
   setTimeout(() => rel.remove(), 900 * SLOW);
@@ -1224,10 +1226,10 @@ addEventListener('hashchange', renderPick);
     ph: Math.random() * Math.PI * 2, sw: 0.3 + Math.random() * 0.6
   });
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = innerWidth < 760 ? 1 : Math.min(window.devicePixelRatio || 1, 2);
     W = innerWidth; H = innerHeight;
     cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = Math.min(160, Math.round(W * H / 9000));
+    const n = Math.min(160, Math.round(W * H / (innerWidth < 760 ? 15000 : 9000)));
     while (flakes.length < n) flakes.push(make());
     flakes.length = n;
   }
@@ -1247,7 +1249,7 @@ addEventListener('hashchange', renderPick);
       if (f.y - f.r > H) Object.assign(f, make(-5));
       if (f.x < -5) f.x = W + 5; else if (f.x > W + 5) f.x = -5;
     }
-    draw(); requestAnimationFrame(tick);
+    if (!window.__wlHidden) draw(); requestAnimationFrame(tick);
   }
   document.addEventListener('visibilitychange', () => { last = performance.now(); });
   addEventListener('resize', resize);
@@ -1262,7 +1264,7 @@ const grid = document.getElementById('grid');
 const RMi = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fx = document.getElementById('iceFx'), X = fx.getContext('2d');
 let VW = 0, VH = 0, DPR = 1;
-function resize() { DPR = Math.min(devicePixelRatio || 1, 2); VW = innerWidth; VH = innerHeight; fx.width = VW * DPR; fx.height = VH * DPR; }
+function resize() { DPR = innerWidth < 760 ? 1 : Math.min(devicePixelRatio || 1, 2); VW = innerWidth; VH = innerHeight; fx.width = VW * DPR; fx.height = VH * DPR; }
 resize(); addEventListener('resize', resize);
 const rnd = Math.random, clamp = (v) => (v < 0 ? 0 : v > 1 ? 1 : v), dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const mkC = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
