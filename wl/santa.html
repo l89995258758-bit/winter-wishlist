@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тайный Санта</title>
+<meta name="claude:search" content="Страница новогоднего «Тайного Санты» в четыре шага: создание группы с датой и бюджетом, приглашение друзей с исключениями для пар, жеребьёвка, где коробка открывается, а имя подопечного прячется под инеем, который нужно стереть, и экран с вишлистом подопечного, анонимным чатом и прогрессом группы. Светлый зимний стиль с падающим снегом и золотыми искрами.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap"></noscript>
+<style>
+/* VOICE: тёплая зимняя игра для компании друзей, продолжение вишлиста
+   IDEA: подарочная коробка сама тянет жребий, имя спрятано под инеем
+   PICTURE: коробка в шапке и большая коробка жеребьёвки с билетом
+   COLOUR and TYPE: Winter Wonderland — голубой градиент, синие кнопки, золото; Roboto
+   LAYOUT: шапка, шаги, экран шага в две колонки, навигация внизу */
+:root{color-scheme:light;
+  --ink:#011030;--ink-2:#011f5a;--gold:#f6c267;--page-top:#b2ccf9;--page-bottom:#deedfc;
+  --btn-start:#394dce;--btn-end:#150a8d;--btn-start-hover:#5e73fd;--btn-end-hover:#3a2eee;--btn-text:#fbf8f3;
+  --card-bg:#f9fcff;--row-bg:#d8e5fd;
+  --sh-s:0 1px 2px rgb(32 53 45 / 8%),0 3px 8px rgb(32 53 45 / 5%);
+  --sh-l:0 4px 12px rgb(32 53 45 / 10%),0 20px 48px rgb(32 53 45 / 16%);
+  /* опорные точки 375 / 1440 / максимум */
+  --fs-h1:clamp(2.125rem, 1.553rem + 2.44vw, 5.3125rem);   /* 34 / 60 / 85 */
+  --fs-h2:clamp(1.25rem, 1.074rem + 0.751vw, 2.25rem);     /* 20 / 28 / 36 */
+  --fs-body:clamp(1rem, 0.956rem + 0.188vw, 1.25rem);      /* 16 / 18 / 20 */
+  --shell:1120px;--up:1}
+@media (min-width:1600px){:root{--shell:1200px;--up:1.06}}
+@media (min-width:1920px){:root{--shell:1320px;--up:1.18}}
+@media (min-width:2400px){:root{--shell:1590px;--up:1.42}}
+@media (min-width:3000px){:root{--shell:1900px;--up:1.7}}
+@media (min-width:3600px){:root{--shell:2240px;--up:2}}
+[hidden]{display:none!important}
+@media (min-width:901px) and (max-height:820px){.page{padding-top:28px}header{gap:14px}.hero.boxbtn{width:calc(170px * var(--up))}.stage{gap:24px}}
+@media (min-width:901px) and (max-height:700px){.page{padding-top:20px}.hero.boxbtn{width:140px}.lead{display:none}}
+@media (min-width:901px) and (max-height:620px){.hero.boxbtn{width:110px}}
+@media (max-width:600px) and (max-height:760px){.page{padding-top:16px}header{gap:12px}.hero.boxbtn{width:120px}.lead{font-size:0.9375rem}}
+@media (max-width:1200px){.ov{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(1,16,48,.7)}}
+@media (max-width:900px){html,body{max-width:100%;overflow-x:clip}}
+@media (max-width:480px){nav.steps{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%}nav.steps button{justify-content:center;padding:0 8px}}
+@media (max-width:600px){body.ward .toast{bottom:calc(120px + env(safe-area-inset-bottom, 0px))}}
+h1,h2,h3{text-wrap:balance}p,li{text-wrap:pretty}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--page-top);overflow-x:clip}
+body{margin:0;min-height:100svh;background:linear-gradient(180deg,var(--page-top),var(--page-bottom)) fixed;font-family:'Roboto',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#snow,#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#snow{z-index:0}#fx{z-index:40}
+.page{position:relative;z-index:1;padding:40px 32px 64px}
+.stage{width:min(var(--shell),100%);margin:0 auto;display:flex;flex-direction:column;gap:32px}
+.box{position:relative;width:100%;aspect-ratio:720/456}.box img{position:absolute;display:block;left:0;width:100%}
+.box .body{bottom:0;height:63.4%}.box .lid{top:0;height:37.1%}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="page"><div class="stage">
+
+<style>
+header{display:flex;flex-direction:column;align-items:center;text-align:center;gap:20px}
+h1{margin:0;font-size:var(--fs-h1);line-height:1.1;font-weight:500;text-wrap:balance}
+.lead{margin:0;max-width:min(calc(600px * var(--up)),65ch);font-size:var(--fs-body);line-height:1.4;color:var(--ink-2)}
+.hero{width:200px}.hero .lid{animation:peek 5s ease-in-out infinite}
+@keyframes peek{0%,82%,100%{transform:none}88%{transform:translateY(-14%) rotate(-4deg)}94%{transform:translateY(-4%) rotate(2deg)}}
+.steps{align-self:center;max-width:100%;display:flex;gap:12px;padding:4px;background:var(--row-bg);border-radius:16px;overflow-x:auto;scrollbar-width:none}
+.steps::-webkit-scrollbar{display:none}
+.steps button{all:unset;box-sizing:border-box;flex:none;height:48px;padding:0 18px;border-radius:12px;display:inline-flex;align-items:center;gap:10px;font-size:1rem;font-weight:500;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+.steps button:hover{background:rgba(255,255,255,.6)}
+.steps .n{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:0.8125rem;font-weight:600;background:rgba(255,255,255,.75);color:var(--ink)}
+.steps button.done .n{background:var(--gold)}
+.steps button[aria-current=step]{background:linear-gradient(180deg,var(--btn-start),var(--btn-end));color:var(--btn-text)}
+.steps button[aria-current=step] .n{background:var(--gold)}
+.boxbtn{all:unset;display:block;box-sizing:border-box;border-radius:12px}
+.hero.boxbtn{width:calc(200px * var(--up))}@media (max-width:600px){.hero.boxbtn{width:150px}}
+body.ward .boxbtn{cursor:pointer}body.ward .hero:hover .box{translate:0 -6px}.boxbtn:focus-visible{outline:2px solid var(--gold);outline-offset:6px}
+.box{transition:translate .3s}.box .stars{position:absolute;inset:0}
+.box .stars img{left:auto;width:auto;filter:drop-shadow(0 0 6px rgba(246,194,103,.6))}.box .stars img.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.3) rotate(var(--r))}to{opacity:1;transform:scale(1) rotate(var(--r))}}
+.box .lid{transform-origin:8% 100%;transition:translate .5s cubic-bezier(.3,1.6,.5,1),rotate .5s cubic-bezier(.3,1.6,.5,1)}
+.box.has .lid{animation:none;translate:0 -13%;rotate:-4deg}
+.bn{position:absolute;top:28%;right:-7%;min-width:28px;height:28px;padding:0 8px;display:none;align-items:center;justify-content:center;border-radius:999px;background:var(--gold);color:var(--ink);font-size:0.875rem;font-weight:700;box-shadow:var(--sh-s)}
+.box.has .bn{display:flex}.box.land{animation:land .6s cubic-bezier(.3,1.4,.5,1)}
+@keyframes land{25%{transform:scale(1.06,.9)}55%{transform:scale(.97,1.05) translateY(-4%)}}
+.hbud{display:none;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;padding:10px 18px;border-radius:999px;background:var(--card-bg);box-shadow:var(--sh-s);font-size:0.9375rem;color:var(--ink-2)}
+body.ward .hbud{display:flex}.hbud b,.dinfo b{color:var(--ink);font-weight:700;white-space:nowrap}
+.bbar{display:block;width:120px;height:8px;border-radius:999px;background:var(--row-bg);overflow:hidden}.bbar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--gold),#ffdc9a);transition:width .6s ease}
+.bleft{font-weight:600;color:var(--btn-start);white-space:nowrap}.bleft.full{color:#b3261e}
+</style>
+<header>
+  <h1>Тайный Санта</h1>
+  <button type="button" class="hero boxbtn" id="heroBox" aria-label="Открыть коробку с подарками" tabindex="-1"><div class="box"><img class="body" src="body.png" alt=""><div class="stars"></div><img class="lid" src="lid.png" alt=""><span class="bn"></span></div></button>
+  <div class="hbud" id="heroBudget" aria-live="polite"></div>
+  <p class="lead">Соберите друзей, договоритесь о бюджете и доверьте коробке решить, кто кому дарит. Имена остаются в секрете до самого праздника.</p>
+</header>
+<nav class="steps" id="steps" aria-label="Шаги"></nav>
+
+<style>
+.screen{display:none;flex-direction:column;gap:24px}.screen.on{display:flex;animation:rise .45s ease}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+.cols{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:24px;align-items:start}
+.col{display:flex;flex-direction:column;gap:24px}
+.card{background:var(--card-bg);border-radius:20px;padding:24px;box-shadow:var(--sh-s);display:flex;flex-direction:column;gap:16px}
+.card h2{margin:0;font-size:var(--fs-h2);line-height:1.2;font-weight:500}
+.sub{max-width:65ch;margin:-8px 0 0;font-size:clamp(0.875rem, 0.84rem + 0.15vw, 1.125rem);line-height:1.35;color:var(--ink-2)}
+.f{display:flex;flex-direction:column;gap:8px;font-size:0.875rem;font-weight:500;color:var(--ink-2)}
+.inp{height:52px;padding:0 16px;border:1.5px solid var(--row-bg);border-radius:12px;background:#fff;font:inherit;font-size:1rem;font-weight:400;color:var(--ink);outline:none;width:100%}
+.inp:focus{border-color:var(--btn-start)}
+textarea.inp{height:auto;min-height:96px;padding:14px 16px;resize:vertical;line-height:1.375rem}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.seg{display:flex;gap:4px;padding:4px;background:var(--row-bg);border-radius:14px}
+.seg button{all:unset;flex:1;text-align:center;height:44px;line-height:2.75rem;border-radius:10px;font-size:0.9375rem;font-weight:500;color:var(--ink-2);cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:var(--sh-s)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{all:unset;box-sizing:border-box;height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--row-bg);background:#fff;font-size:0.9375rem;font-weight:500;color:var(--ink-2);cursor:pointer;display:inline-flex;align-items:center;white-space:nowrap}
+.chip:hover{border-color:var(--btn-start-hover)}
+.chip[aria-pressed=true]{background:linear-gradient(180deg,var(--btn-start),var(--btn-end));border-color:transparent;color:var(--btn-text)}
+.btn{all:unset;box-sizing:border-box;height:52px;padding:0 24px;border-radius:12px;background:linear-gradient(180deg,var(--btn-start),var(--btn-end));color:var(--btn-text);font-size:1.0625rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;white-space:nowrap}
+.btn:hover{background:linear-gradient(180deg,var(--btn-start-hover),var(--btn-end-hover))}
+.btn[disabled]{opacity:.4;cursor:not-allowed;background:linear-gradient(180deg,var(--btn-start),var(--btn-end))}
+.btn.ghost{background:none;border:1.5px solid var(--btn-start);color:var(--btn-start)}
+.btn.ghost:hover{background:color-mix(in srgb,var(--btn-start) 10%,transparent)}
+.btn.sm{height:40px;padding:0 14px;font-size:0.875rem;border-radius:10px}
+.btn.gold{background:var(--gold);color:var(--ink)}
+.btn.wide{width:100%}
+.btn:focus-visible,.chip:focus-visible,.seg button:focus-visible,.steps button:focus-visible,.x:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.custom{display:none}.custom.on{display:flex}
+.sample{margin:0;font-size:0.8125rem;color:var(--ink-2);opacity:.8}
+@media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.page{padding:24px 16px 48px}.hero{width:150px}.row2{grid-template-columns:1fr}.card{padding:18px}.nav .btn{flex:1}.steps{gap:4px}.steps button{padding:0 12px}}
+</style>
+
+<!-- ШАГ 1 -->
+<style>
+.invite{position:relative;overflow:hidden;background:linear-gradient(165deg,#fff 30%,var(--row-bg));box-shadow:var(--sh-l)}
+.invite .mini{position:absolute;right:-14px;top:-8px;width:120px;transform:rotate(12deg)}
+.tag{font-size:0.875rem;font-weight:600;color:var(--btn-start)}
+.iname{font-size:1.875rem;line-height:1.1;font-weight:500;overflow-wrap:anywhere}.iname.ph{color:var(--ink-2);opacity:.45}
+.meta{display:flex;flex-direction:column;gap:10px}
+.meta div{display:flex;justify-content:space-between;gap:12px;font-size:0.9375rem;color:var(--ink-2);padding-bottom:10px;border-bottom:1px dashed #b9cdf4}
+.meta b{color:var(--ink);font-weight:600;text-align:right}
+.rtags{display:flex;flex-wrap:wrap;gap:6px}.rtags span{padding:6px 12px;border-radius:999px;background:#fff;font-size:0.8125rem;font-weight:500;color:var(--ink-2)}
+.big{font-size:2.75rem;font-weight:700;line-height:1}.big small{font-size:1rem;font-weight:500;color:var(--ink-2)}
+</style>
+<section class="screen" id="s0" aria-label="Группа">
+  <div class="cols">
+    <div class="col">
+      <div class="card">
+        <h2>Группа</h2>
+        <p class="sub">Как называется компания и когда вы обмениваетесь подарками.</p>
+        <label class="f">Название группы<input class="inp" id="gName" maxlength="40" placeholder="Название группы"></label>
+        <div class="f"><span>Формат</span><div class="seg" id="gFormat"><button type="button" data-v="live">Вживую</button><button type="button" data-v="mail">Доставкой</button></div></div>
+        <div class="row2">
+          <label class="f">Дата обмена<input class="inp" type="text" id="gDate" placeholder="Выберите дату"></label>
+          <label class="f" id="timeWrap">Время<input class="inp" type="text" id="gTime" placeholder="Напишите время"></label>
+        </div>
+        <label class="f"><span id="placeLbl">Место встречи</span><input class="inp" id="gPlace" placeholder="Выберите место"></label>
+      </div>
+      <div class="card">
+        <h2>Бюджет подарка</h2>
+        <p class="sub">Одна сумма для всех — так никому не будет неловко.</p>
+        <div class="big" id="bigBudget"></div>
+        <div class="chips" id="budget"></div>
+        <label class="f custom" id="customWrap">Своя сумма, ₽<input class="inp" id="customIn" type="number" min="100" step="100" inputmode="numeric"></label>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card invite" aria-live="polite">
+        <span class="tag">Так увидят приглашение друзья</span>
+        <div class="iname" id="pName"></div>
+        <p class="sub" style="margin:0">Тебя позвали в Тайного Санту! Присоединяйся, чтобы попасть в жеребьёвку.</p>
+        <div class="meta"><div><span>Дата</span><b id="pDate"></b></div><div><span id="pTimeL">Время</span><b id="pTime"></b></div><div><span id="pPlaceL">Место</span><b id="pPlace"></b></div><div><span>Бюджет</span><b id="pBudget"></b></div></div>
+        <span class="btn wide" aria-hidden="true">Присоединиться</span>
+      </div>
+    </div>
+  </div>
+  <div class="nav"><span></span><button type="button" class="btn" data-go="1">Далее: участники →</button></div>
+</section>
+
+<!-- ШАГ 2 -->
+<style>
+.link{display:flex;gap:8px}.link .inp{flex:1;color:var(--ink-2)}
+.people,.pairs{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.person,.pair{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:#fff}
+.person{position:relative;background:none;padding:8px 6px;transition:background .15s}.person:hover{background:color-mix(in srgb,var(--row-bg) 55%,transparent)}
+.person.wait .av,.person.no .av{opacity:.5}
+.people .ghead{padding:6px 6px 2px;font-size:0.875rem;font-weight:600;color:var(--ink-2)}
+.people .ghead~.ghead{margin-top:10px;padding-top:16px;border-top:1px dashed #b9cdf4}
+.more{all:unset;flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--ink-2);cursor:pointer}
+.more:hover,.more[aria-expanded=true]{background:var(--row-bg)}.more:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.pmenu{position:absolute;right:6px;top:calc(100% - 2px);z-index:5;min-width:200px;padding:6px;background:#fff;border-radius:12px;box-shadow:var(--sh-l)}
+.pmenu button{all:unset;box-sizing:border-box;display:block;width:100%;padding:10px 12px;border-radius:8px;font-size:0.9375rem;font-weight:500;color:#b3261e;cursor:pointer}
+.pmenu button:hover,.pmenu button:focus-visible{background:#fdecec}
+.av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:1.0625rem;color:#fff}
+.av.s{width:32px;height:32px;font-size:0.875rem}
+.pname{flex:1;font-size:1rem;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pname small{display:block;font-size:0.8125rem;font-weight:400;color:var(--ink-2)}
+.badge{flex:none;height:28px;padding:0 10px;border-radius:999px;font-size:0.8125rem;font-weight:600;display:inline-flex;align-items:center;white-space:nowrap}
+.badge.ok{background:var(--row-bg);color:var(--btn-end)}
+.badge.wait{background:#fde9c4;color:var(--ink-2)}
+.badge.no{background:rgba(1,16,48,.06);color:rgba(1,31,90,.7)}
+.x{all:unset;flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--ink-2);cursor:pointer;font-size:1.25rem}
+.x:hover{background:var(--row-bg)}
+.count{display:flex;justify-content:space-between;align-items:center;font-size:0.9375rem;color:var(--ink-2)}.count b{color:var(--ink)}
+.pair .h{color:#c7922f;font-weight:700}.pair .pn{font-weight:500}.pair .sp{flex:1}
+.addpair{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}
+select.inp{appearance:none;cursor:pointer;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%234a3933' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 14px center;padding-right:36px}
+@media (max-width:600px){.person .badge{display:none}.addpair{grid-template-columns:1fr 1fr}.addpair .btn{grid-column:1/-1}.link{flex-wrap:wrap}.link .btn{flex:1}}
+</style>
+<section class="screen" id="s1" aria-label="Участники">
+  <div class="cols">
+    <div class="col">
+      <div class="card">
+        <h2>Пригласить друзей</h2>
+        <p class="sub">Отправь ссылку в общий чат или добавь человека по имени или почте.</p>
+        <div class="link"><input class="inp" id="joinLink" readonly aria-label="Ссылка-приглашение"><button type="button" class="btn" id="copyBtn">Скопировать</button></div>
+        <form class="link" id="addForm"><input class="inp" id="addIn" placeholder="Имя или e-mail" aria-label="Имя или e-mail" maxlength="40"><button class="btn ghost">Добавить</button></form>
+        <div class="count" id="count"></div>
+        <ul class="people" id="people"></ul>
+        <p class="sample">Участники — друзья из твоего вишлиста.</p>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card">
+        <h2>Исключения</h2>
+        <p class="sub">Пары и супруги не вытянут друг друга.</p>
+        <ul class="pairs" id="pairs"></ul>
+        <div class="addpair"><select class="inp" id="pa" aria-label="Первый участник"></select><select class="inp" id="pb" aria-label="Второй участник"></select><button type="button" class="btn ghost" id="addPair">Добавить</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="nav"><button type="button" class="btn ghost" data-go="0">← Назад</button><button type="button" class="btn" data-go="2">Далее: жеребьёвка →</button></div>
+</section>
+
+<!-- ШАГ 3 -->
+<style>
+.draw{align-items:center;text-align:center;padding:36px 24px}
+.note{margin:-8px 0 0;max-width:min(calc(520px * var(--up)),65ch);font-size:1rem;line-height:1.375rem;color:var(--ink-2)}
+.arena{position:relative;width:100%;max-width:calc(440px * var(--up));display:grid;place-items:center;padding:12px 0}
+.shake{animation:shake .6s ease}
+@keyframes shake{0%,100%{transform:none}20%{transform:rotate(-4deg)}40%{transform:rotate(4deg) translateY(-4px)}60%{transform:rotate(-3deg)}80%{transform:rotate(2deg)}}
+.ticket{position:relative;width:min(calc(360px * var(--up)),100%);padding:24px;border-radius:20px;background:#fff;box-shadow:var(--sh-l);display:flex;flex-direction:column;align-items:center;gap:6px}
+
+.ticket .who{font-size:1rem;color:var(--ink-2)}
+.nm{position:relative;width:100%;height:calc(128px * var(--up));margin:8px 0;border-radius:16px;background:linear-gradient(180deg,#fff7e6,#fde9c4);display:grid;place-items:center;overflow:hidden}
+.nm span{font-size:clamp(34px,9vw,48px);font-weight:600;color:var(--btn-end)}
+.nm canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.thint{font-size:0.875rem;color:var(--ink-2)}
+.acts{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+</style>
+<section class="screen" id="s2" aria-label="Жеребьёвка">
+  <div class="card draw">
+    <h2>Жеребьёвка</h2>
+    <p class="note" id="drawNote"></p>
+    <div class="arena">
+      <div class="ticket" id="ticket" aria-live="polite">
+        <span class="who">Ты — Тайный Санта для</span>
+        <div class="nm"><span id="tName"></span><canvas id="frost" aria-hidden="true"></canvas></div>
+        <span class="thint" id="tHint"></span>
+      </div>
+    </div>
+    <div class="acts" id="drawActs"></div>
+  </div>
+  <div class="nav"><button type="button" class="btn ghost" data-go="1">← Назад</button><button type="button" class="btn" data-go="3" id="toWard">Далее: подопечный →</button></div>
+</section>
+
+<!-- ШАГ 4 -->
+<style>
+.ward{align-items:center;text-align:center;gap:0;padding:28px 24px 20px}
+.ward .av{width:72px;height:72px;font-size:1.75rem;box-shadow:0 0 0 3px var(--card-bg),0 0 0 6px var(--gold);margin-bottom:14px}
+.ward .wt{display:flex;flex-direction:column;gap:2px;margin-bottom:20px}.ward .wt span{font-size:1rem;color:var(--ink-2)}.ward .wt b{font-size:clamp(2rem, 1.6rem + 1.6vw, 3.5rem);line-height:1.1;font-weight:500;color:var(--btn-end)}
+.stats{align-self:stretch;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-top:16px;border-top:1px dashed #b9cdf4}
+.stat{padding:2px 12px}.stat+.stat{border-left:1px solid var(--row-bg)}
+.stat small{display:block;font-size:0.875rem;color:var(--ink-2);margin-bottom:2px}.stat b{font-size:1.25rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+@media (max-width:600px){.ward .wt b{font-size:2rem}.stat{padding:2px 6px}.stat b{font-size:1rem}}
+.whead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.sw{display:inline-flex;align-items:center;gap:10px;font-size:0.9375rem;font-weight:500;color:var(--ink-2);cursor:pointer;min-height:44px}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw span{position:relative;flex:none;width:44px;height:26px;border-radius:999px;background:var(--row-bg);transition:background .2s}
+.sw span::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:var(--sh-s);transition:transform .2s}
+.sw input:checked+span{background:linear-gradient(180deg,var(--btn-start),var(--btn-end))}
+.sw input:checked+span::after{transform:translateX(18px)}
+.sw input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.gift{position:relative;display:flex;flex-direction:column;background:#fff;border-radius:16px;padding:14px;box-shadow:var(--sh-s)}
+.photo{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--row-bg)}
+.gt{margin:14px 4px 6px;font-size:1.125rem;line-height:1.375rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs{margin:0 4px;font-size:0.9375rem;line-height:1.1875rem;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gp{margin:12px 4px 14px;font-size:1.125rem;font-weight:700;white-space:nowrap}
+.gift .btn{margin-top:auto;width:100%}
+.flag{position:absolute;top:24px;left:24px;padding:6px 10px;border-radius:999px;background:var(--ink);color:#fcf6ec;font-size:0.8125rem;font-weight:600}
+.gift.over .photo{filter:grayscale(.7);opacity:.55}.gift.over .gp{color:rgba(1,31,90,.6);text-decoration:line-through}
+.gift.booked{box-shadow:0 0 0 2px var(--gold),var(--sh-s)}
+dl.hints{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;margin:0;font-size:0.9375rem;line-height:1.25rem}
+dl.hints dt{color:var(--ink-2)}dl.hints dd{margin:0;font-weight:500}
+.msgs{display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto;padding:2px}
+.msg{max-width:84%;padding:10px 14px;border-radius:16px;font-size:0.9375rem;line-height:1.25rem;overflow-wrap:anywhere}
+.msg small{display:block;font-size:0.75rem;font-weight:600;color:var(--ink-2);opacity:.8;margin-bottom:2px}
+.msg.me{align-self:flex-end;background:var(--row-bg);color:var(--ink);border-bottom-right-radius:4px}
+.msg.them{align-self:flex-start;background:#ebebec;color:var(--ink);border-bottom-left-radius:4px}
+.msg.typing{font-style:italic;color:var(--ink-2)}
+.meter{height:12px;border-radius:999px;background:var(--row-bg);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--gold),#ffdc9a);transition:width .6s ease}
+.lock{border:2px dashed #b9cdf4;background:rgba(249,252,255,.6);box-shadow:none}
+.faces{display:flex}.faces .av{margin-right:-8px;border:2px solid var(--card-bg);opacity:.55}
+.empty{align-items:center;text-align:center;padding:48px 24px}
+</style>
+<section class="screen" id="s3" aria-label="Подопечный"><div id="wardWrap" style="display:contents"></div>
+  <div class="nav"><button type="button" class="btn ghost" data-go="2">← Назад</button><span></span></div>
+</section>
+
+</div></div>
+
+<style>
+.dock{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom, 0px));translate:-50% 0;z-index:30;display:none;align-items:flex-end;gap:10px}
+.dock.on{display:flex}#dockBtn{width:calc(104px * var(--up));filter:drop-shadow(0 12px 16px rgba(1,16,48,.22))}
+.dinfo span{white-space:nowrap}.dinfo{display:flex;flex-direction:column;gap:6px;margin-bottom:8px;padding:10px 14px;border-radius:16px;background:#fff;box-shadow:var(--sh-l);font-size:0.875rem;color:var(--ink-2);opacity:0;transform:translateX(-8px);transition:opacity .3s,transform .3s}
+.dock.ready .dinfo{opacity:1;transform:none}.dinfo .bbar{width:100%}
+.ov{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(1,16,48,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}}
+.panel{position:relative;width:min(calc(1040px * var(--up)),100%);max-height:calc(100dvh - 40px);overflow:auto;padding:40px;border-radius:24px;background:linear-gradient(180deg,#b1d7fb,#7db0fc);box-shadow:var(--sh-l);animation:grow .5s cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes grow{from{opacity:0;transform:scale(.15)}60%{opacity:1}}
+.phead{display:flex;align-items:center;gap:16px;margin:0 56px 32px 0}.phead h2{margin:0;font-size:clamp(1.75rem, 1.5rem + 0.75vw, 2.75rem);line-height:1.2;font-weight:500}
+.pclose{position:absolute;top:24px;right:24px}
+.plist{display:flex;flex-direction:column;gap:16px;margin:0;padding:0;list-style:none}
+.gitem{text-align:left;display:flex;flex-wrap:wrap;align-items:center;gap:24px;padding:16px;border-radius:16px;background:var(--row-bg);box-shadow:var(--sh-s);animation:rowIn .45s cubic-bezier(.2,.9,.3,1.05) both}
+@keyframes rowIn{from{opacity:0;transform:translateY(18px) scale(.97)}}
+.gitem img{width:176px;aspect-ratio:4/3;object-fit:cover;border-radius:12px;flex:none}
+.gitem .mid{flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:6px}
+.gitem .gnm{font-size:1.5rem;line-height:1.8125rem;font-weight:500}.gitem .ds{font-size:1rem;color:var(--ink-2)}.gitem .pr{margin-top:4px;font-size:1.375rem;font-weight:700;white-space:nowrap}
+.gitem .btn{width:240px;flex:none}
+.pempty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:24px 16px}
+.pempty .art{position:relative;width:260px;aspect-ratio:720/456}.pempty .art img{position:absolute;left:0;width:100%}
+.pempty .art .b{bottom:0;height:63.4%}.pempty .art .l{top:0;height:37.1%;transform-origin:8% 100%;rotate:-14deg;translate:0 -18%}
+.pempty h3{margin:0;font-size:2rem;line-height:2.375rem;font-weight:500}.pempty p{margin:0;font-size:1.125rem;color:var(--ink-2)}
+.calc{position:sticky;bottom:-40px;margin:24px -40px -40px;padding:20px 40px 32px;background:linear-gradient(180deg,rgba(125,176,252,0),#7db0fc 28%)}
+.calc .cc{text-align:left;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 24px;align-items:end;padding:20px 24px;border-radius:16px;background:var(--card-bg);box-shadow:var(--sh-m)}
+.calc .cc>div span{display:block;font-size:0.9375rem;color:var(--ink-2)}.calc .cc>div b{font-size:1.75rem;line-height:2.125rem;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.calc .cc>div.lft b{color:var(--btn-start)}.calc .cc>div.lft.full b{color:#b3261e}
+.calc .bbar{grid-column:1/-1;width:100%;height:10px}.calc .fits{grid-column:1/-1;margin:0;font-size:0.9375rem;line-height:1.25rem;color:var(--ink-2)}
+@media (max-width:640px){.panel{padding:24px}.phead h2{font-size:1.75rem;line-height:2.125rem}.gitem img{width:100%}.gitem .btn{width:100%}.calc{bottom:-24px;margin:24px -24px -24px;padding:16px 24px 24px}.calc .cc{grid-template-columns:1fr 1fr 1fr;gap:6px 12px;padding:16px}.calc .cc>div b{font-size:1.25rem;line-height:1.625rem}}
+.gift.tight .photo{opacity:.7}
+body.ward .toast{bottom:150px}
+@media (max-width:600px){#dockBtn{width:84px}.calc b{font-size:1.125rem}.dinfo{font-size:0.8125rem}}
+</style>
+<div class="dock" id="dock"><button type="button" class="boxbtn" id="dockBtn" aria-label="Открыть коробку с подарками"><div class="box"><img class="body" src="body.png" alt=""><div class="stars"></div><img class="lid" src="lid.png" alt=""><span class="bn"></span></div></button><div class="dinfo" id="dockInfo" aria-live="polite"></div></div>
+<div id="modal"></div>
+<style>
+.toast{position:fixed;left:50%;bottom:24px;translate:-50% 20px;z-index:50;max-width:calc(100vw - 32px);padding:14px 20px;border-radius:14px;background:rgba(23,19,18,.86);color:#fcf6ec;font-size:0.9375rem;font-weight:500;opacity:0;pointer-events:none;transition:opacity .3s,translate .3s}
+.toast.on{opacity:1;translate:-50% 0}
+</style>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const rub = (n) => n.toLocaleString('ru-RU').replace(/\s/g, ' ') + ' ₽';
+const plural = (n, a, b, c) => { const m = Math.abs(n) % 100, k = m % 10; return m > 10 && m < 20 ? c : k > 1 && k < 5 ? b : k === 1 ? a : c; };
+const COLORS = ['#394dce', '#150a8d', '#c7922f', '#5e73fd', '#011f5a', '#3a2eee'];
+const STEPS = ['Группа', 'Участники', 'Жеребьёвка', 'Подопечный'];
+const BUDGETS = [500, 1000, 2000, 3000];
+const GIFTS = [
+  { img: 'candle.jpg', name: 'Свеча «Зимний лес»', short: 'Аромат хвои, кедра и апельсина.', price: 2490 },
+  { img: 'garland.jpg', name: 'Гирлянда «Тёплые огни»', short: 'Медная нить и сто огоньков.', price: 1890 },
+  { img: 'plaid.jpg', name: 'Плед крупной вязки', short: 'Мягкая шерсть, молочный цвет.', price: 5900 },
+  { img: 'mug.jpg', name: 'Кружка ручной работы', short: 'Керамика с глазурью цвета бордо.', price: 1290 },
+  { img: 'book.jpg', name: 'Книга зимних историй', short: 'Рассказы в твёрдой обложке.', price: 990 },
+  { img: 'socks.jpg', name: 'Шерстяные носки', short: 'Скандинавский узор.', price: 790 },
+  { img: 'globe.jpg', name: 'Снежный шар', short: 'Ёлка и снег на деревянной подставке.', price: 1590 },
+  { img: 'tea.jpg', name: 'Набор чая «Пряный вечер»', short: 'Чёрный чай с корицей и бадьяном.', price: 1450 }
+];
+const REPLIES = ['Ой, интрига! Спасибо, Санта 🎄', 'Размер M, если вдруг что-то из одежды', 'Люблю всё уютное и тёплое', 'Только не сладкое, пожалуйста :)'];
+const mk = (id, name, gen, status, me, f) => ({ id, name, gen, status, me: !!me, f: !!f, color: COLORS[id % COLORS.length] });
+const S = {
+  step: 0, name: '', date: '', time: '', format: 'live', place: '',
+  budget: 500, custom: false,
+  people: [mk(0, 'Ты', 'тебя', 'ok', 1), mk(1, 'Аня', 'Ани', 'ok', 0, 1), mk(2, 'Маша', 'Маши', 'ok', 0, 1), mk(3, 'Лиза', 'Лизы', 'wait', 0, 1), mk(4, 'Саша', 'Саши', 'ok')],
+  pairs: [[2, 4]], next: 5, reminded: new Set(),
+  ward: null, revealed: false, box: [], bought: false, onlyB: false, chat: [], replyI: 0, note: '', noteSaved: false
+};
+const code = Math.random().toString(36).slice(2, 7);
+const P = (id) => S.people.find((p) => p.id === id);
+const joined = () => S.people.filter((p) => p.status === 'ok');
+const av = (p, c = '') => `<span class="av ${c}" style="background:${p.color}" aria-hidden="true">${p.me ? 'Я' : esc(p.name[0].toUpperCase())}</span>`;
+const dObj = () => new Date(S.date + 'T00:00:00');
+const dateRu = () => { const d = dObj(); return isNaN(d) ? '—' : d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }); };
+const daysLeft = () => { const t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((dObj() - t) / 864e5); };
+let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); }
+
+/* ---------- шаги ---------- */
+function renderSteps() {
+  $('#steps').innerHTML = STEPS.map((s, i) => `<button type="button" data-go="${i}" class="${i < S.step ? 'done' : ''}" ${i === S.step ? 'aria-current="step"' : ''}><span class="t">${s}</span></button>`).join('');
+}
+function go(i) {
+  S.step = i; renderSteps();
+  document.querySelectorAll('.screen').forEach((s, k) => s.classList.toggle('on', k === i));
+  if (i === 1) renderPeople();
+  if (i === 2) renderDraw();
+  if (i === 3) { renderWard(); scrollTo({ top: 0, behavior: 'auto' }); }
+  setWard();
+  const top = $('#steps').getBoundingClientRect().top + scrollY - 16;
+  if (i !== 3 && scrollY > top) scrollTo({ top, behavior: RM ? 'auto' : 'smooth' });
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b && !b.disabled) go(+b.dataset.go); });
+
+/* ---------- шаг 1 ---------- */
+const gDate = $('#gDate');
+gDate.addEventListener('focus', () => { gDate.type = 'date'; try { gDate.showPicker && gDate.showPicker(); } catch (_) {} });
+gDate.addEventListener('blur', () => { if (!gDate.value) gDate.type = 'text'; });
+$('#gTime').addEventListener('input', (e) => { S.time = e.target.value; renderInvite(); });
+$('#gName').addEventListener('input', (e) => { S.name = e.target.value; renderInvite(); });
+$('#gDate').addEventListener('input', (e) => { S.date = e.target.value; renderInvite(); });
+$('#gPlace').addEventListener('input', (e) => { S.place = e.target.value; renderInvite(); });
+$('#gFormat').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return; S.format = b.dataset.v;
+  renderInvite();
+});
+$('#budget').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.v === 'c') { S.custom = true; $('#customIn').value = S.budget; setTimeout(() => $('#customIn').focus(), 0); } else { S.custom = false; S.budget = +b.dataset.v; }
+  renderInvite();
+});
+$('#customIn').addEventListener('input', (e) => { const v = Math.round(+e.target.value); if (v > 0) { S.budget = v; renderInvite(); } });
+function renderInvite() {
+  $('#gFormat').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === S.format));
+  const live = S.format === 'live';
+  $('#placeLbl').textContent = live ? 'Место встречи' : 'Как отправляем';
+  $('#gPlace').placeholder = live ? 'Выберите место' : 'Напишите, как отправляете подарки';
+  $('#timeWrap').style.display = live ? '' : 'none';
+  $('#budget').innerHTML = BUDGETS.map((v) => `<button type="button" class="chip" data-v="${v}" aria-pressed="${!S.custom && S.budget === v}">до ${rub(v)}</button>`).join('') + `<button type="button" class="chip" data-v="c" aria-pressed="${S.custom}">Своя сумма</button>`;
+  $('#customWrap').classList.toggle('on', S.custom);
+  $('#bigBudget').innerHTML = `${rub(S.budget)} <small>на подарок</small>`;
+  $('#pName').textContent = S.name.trim() || 'Название группы'; $('#pName').classList.toggle('ph', !S.name.trim());
+  const dl = daysLeft();
+  $('#pDate').textContent = S.date ? dateRu() + (isNaN(dl) || dl < 0 ? '' : ` · через ${dl} ${plural(dl, 'день', 'дня', 'дней')}`) : 'Не выбрана';
+  $('#pTimeL').parentElement.style.display = live ? '' : 'none'; $('#pTime').textContent = S.time.trim() || 'Не указано';
+  $('#pPlaceL').textContent = S.format === 'live' ? 'Встречаемся' : 'Доставка';
+  $('#pPlace').textContent = S.place.trim() || (live ? 'Не выбрано' : 'Не указано');
+  $('#pBudget').textContent = 'до ' + rub(S.budget);
+}
+
+/* ---------- шаг 2 ---------- */
+$('#joinLink').value = `santa.gift/join/${code}`;
+$('#copyBtn').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('#joinLink').value); } catch (_) { $('#joinLink').select(); }
+  $('#copyBtn').textContent = 'Скопировано ✓'; setTimeout(() => { $('#copyBtn').textContent = 'Скопировать'; }, 1800);
+});
+$('#addForm').addEventListener('submit', (e) => {
+  e.preventDefault(); let v = $('#addIn').value.trim(); if (!v) return;
+  if (v.includes('@')) v = v.split('@')[0];
+  v = v.charAt(0).toUpperCase() + v.slice(1);
+  S.people.push(mk(S.next++, v, v, 'wait')); $('#addIn').value = '';
+  renderPeople(); toast(`Приглашение для «${v}» отправлено`);
+});
+function drawChanged(msg) { if (S.ward) { S.ward = null; S.revealed = false; S.box = []; S.bought = false; resetArena(); toast(msg || 'Состав изменился — жеребьёвку нужно провести заново'); } }
+document.addEventListener('click', (e) => { if (!e.target.closest('.more, .pmenu')) document.querySelectorAll('.pmenu').forEach((m) => { m.hidden = true; }); });
+$('#people').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  if (b.dataset.act === 'more') { const m = b.nextElementSibling, open = m.hidden; document.querySelectorAll('.pmenu').forEach((x) => { x.hidden = true; }); document.querySelectorAll('.more').forEach((x) => x.setAttribute('aria-expanded', 'false')); m.hidden = !open; b.setAttribute('aria-expanded', String(open)); if (open) m.querySelector('button').focus(); return; }
+  const p = P(+b.dataset.id);
+  if (b.dataset.act === 'rm') {
+    S.people = S.people.filter((q) => q !== p); S.pairs = S.pairs.filter((pr) => !pr.includes(p.id));
+    if (p.status === 'ok') drawChanged(); renderPeople();
+  } else if (b.dataset.act === 'remind') {
+    S.reminded.add(p.id); renderPeople(); toast(`Напомнили: ${p.name}`);
+    setTimeout(() => { if (!P(p.id) || p.status !== 'wait') return; p.status = 'ok'; drawChanged(); renderPeople(); toast(`${p.name} в игре! 🎉`); }, 2400);
+  }
+});
+$('#pairs').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (!b) return; S.pairs.splice(+b.dataset.i, 1); drawChanged(); renderPeople(); });
+$('#addPair').addEventListener('click', () => {
+  const a = +$('#pa').value, b = +$('#pb').value;
+  if (a === b) return toast('Выбери двух разных людей');
+  if (S.pairs.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) return toast('Эта пара уже в исключениях');
+  S.pairs.push([a, b]); drawChanged(); renderPeople();
+});
+function renderPeople() {
+  const ST = { ok: ['ok', 'В игре'], wait: ['wait', 'Ждём ответа'], no: ['no', 'Не участвует'] };
+  const DOTS = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
+  const row = (p) => {
+    const sub = p.me ? 'организатор' : p.status === 'wait' ? 'приглашение отправлено' : p.status === 'no' ? (p.f ? 'отказалась' : 'отказался') : '';
+    const remind = p.status === 'wait' ? `<button type="button" class="btn ghost sm" data-act="remind" data-id="${p.id}" ${S.reminded.has(p.id) ? 'disabled' : ''}>${S.reminded.has(p.id) ? 'Напомнили' : 'Напомнить'}</button>` : '';
+    const more = p.me ? '' : `<button type="button" class="more" data-act="more" aria-haspopup="true" aria-expanded="false" aria-label="Действия: ${esc(p.name)}">${DOTS}</button><div class="pmenu" hidden><button type="button" data-act="rm" data-id="${p.id}">Убрать из группы</button></div>`;
+    return `<li class="person ${p.status}">${av(p)}<span class="pname">${esc(p.name)}${sub ? `<small>${sub}</small>` : ''}</span>${remind}${more}</li>`;
+  };
+  const group = (title, list) => list.length ? `<li class="ghead">${title} · ${list.length}</li>` + list.map(row).join('') : '';
+  $('#people').innerHTML = group('В игре', S.people.filter((p) => p.status === 'ok')) + group('Ждём ответа', S.people.filter((p) => p.status === 'wait')) + group('Не участвуют', S.people.filter((p) => p.status === 'no'));
+  const j = joined().length;
+  $('#count').innerHTML = `<span><b>${j}</b> из ${S.people.length} в игре</span><span>${j >= 3 ? 'Можно тянуть жребий' : 'Нужно минимум 3'}</span>`;
+  $('#pairs').innerHTML = S.pairs.length ? S.pairs.map(([a, b], i) => { const x = P(a), y = P(b); return `<li class="pair">${av(x, 's')}<span class="pn">${esc(x.name)}</span><span class="h">↔</span>${av(y, 's')}<span class="pn">${esc(y.name)}</span><span class="sp"></span><button type="button" class="x" data-i="${i}" aria-label="Убрать пару">×</button></li>`; }).join('') : '<li class="sub" style="margin:0">Пока без исключений.</li>';
+  const opts = S.people.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
+  $('#pa').innerHTML = opts; $('#pb').innerHTML = opts; if (S.people[1]) $('#pb').value = S.people[1].id;
+}
+
+/* ---------- шаг 3: жеребьёвка ---------- */
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function solve() {
+  const ids = joined().map((p) => p.id);
+  const bad = (a, b) => a === b || S.pairs.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+  for (let t = 0; t < 3000; t++) { const p = shuffle(ids.slice()); if (ids.every((id, i) => !bad(id, p[i]))) return Object.fromEntries(ids.map((id, i) => [id, p[i]])); }
+  return null;
+}
+function renderDraw() {
+  const j = joined(), w = S.people.filter((p) => p.status === 'wait');
+  $('#drawNote').textContent = j.length < 3 ? `Нужно хотя бы 3 участника в игре, сейчас ${j.length}.`
+    : S.ward ? (drawing ? 'Тянем жребий…' : 'Жребий брошен! Каждый участник видит только своё имя.')
+    : `В жеребьёвке ${j.length} ${plural(j.length, 'человек', 'человека', 'человек')}, исключения учтены.` + (w.length ? ` Ещё ждём ответа: ${w.map((p) => p.name).join(', ')} — в розыгрыш ${w.length > 1 ? 'не попадут' : 'не попадёт'}.` : '');
+  const A = $('#drawActs');
+  if (!S.ward) A.innerHTML = `<button type="button" class="btn" id="doDraw" ${j.length < 3 ? 'disabled' : ''}>Провести жеребьёвку</button>`;
+  else if (!S.revealed) A.innerHTML = drawing ? '' : `<button type="button" class="btn ghost" id="melt">Растопить сразу</button>`;
+  else A.innerHTML = `<button type="button" class="btn" data-go="3">Открыть вишлист ${esc(S.ward.gen)} →</button><button type="button" class="btn ghost" id="redo">Перемешать заново</button>`;
+  $('#toWard').disabled = !S.revealed;
+  if (drawing) return;
+  if (!S.ward) { if (!fr || !fr.locked || !fr.c.width) idleTicket(); else idleHint(); } else if (S.revealed) { setName(S.ward.gen); if (!fc.getAnimations().length) hideFrost(); } else if (!fr) { setName(S.ward.gen); setupFrost(); }
+}
+$('#drawActs').addEventListener('click', (e) => {
+  const id = e.target.closest('button')?.id;
+  if (id === 'doDraw') doDraw();
+  if (id === 'melt') reveal();
+  if (id === 'redo') { S.ward = null; S.revealed = false; S.box = []; S.bought = false; resetArena(); doDraw(); }
+});
+let drawing = false;
+const tName = () => $('#tName');
+function setName(t, cls) { const n = tName(); n.textContent = t; n.className = cls || ''; }
+function idleHint() { $('#tHint').textContent = joined().length < 3 ? 'Добавь хотя бы трёх участников' : 'Нажми «Провести жеребьёвку» — имя спрячется под инеем'; }
+function idleTicket() { setName(''); setupFrost(); fr.locked = true; idleHint(); }
+function resetArena() { $('#ticket').getAnimations().forEach((a) => a.cancel()); drawing = false; fr = null; idleTicket(); }
+function doDraw() {
+  const map = solve(); if (!map) return toast('С такими исключениями не получается — убери одну пару');
+  S.ward = P(map[0]); S.revealed = false; S.chat = [{ me: 1, t: 'Привет! Какой чай ты любишь?' }, { me: 0, t: 'Чёрный, с пряностями. А ты кто? 🙂' }, { me: 1, t: 'Это секрет 🎅' }];
+  S.note = ''; S.noteSaved = false;
+  if (!fr || !fr.c.width) setupFrost();
+  const done = () => { setName(S.ward.gen); fr.locked = false; drawing = false; renderDraw(); $('#tHint').textContent = matchMedia('(pointer:coarse)').matches ? 'Потри иней пальцем, чтобы узнать имя' : 'Проведи курсором по инею, чтобы узнать имя'; };
+  if (RM) return done();
+  drawing = true; renderDraw();
+  $('#tHint').textContent = 'Коробка выбирает имя…';
+  $('#ticket').animate([{ transform: 'none' }, { transform: 'rotate(-2deg)' }, { transform: 'rotate(2deg) translateY(-3px)' }, { transform: 'rotate(-1deg)' }, { transform: 'none' }], { duration: 450, iterations: 2 }).onfinish = () => {
+    done();
+    $('#ticket').animate([{ transform: 'scale(.96)' }, { transform: 'scale(1.03)' }, { transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.2,.9,.3,1.2)' });
+    const r = $('.nm').getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 60, .45);
+  };
+}
+
+/* иней поверх имени */
+let FROST = null; { const im = new Image(); im.onload = () => { FROST = im; }; im.src = 'frost.webp'; }
+let fr = null;
+function setupFrost() {
+  const c = $('#frost'); c.style.display = ''; c.style.opacity = 1;
+  const r = c.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+  c.width = r.width * d; c.height = r.height * d;
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.globalCompositeOperation = 'source-over';
+  const g = x.createLinearGradient(0, 0, r.width, r.height); g.addColorStop(0, '#f2f7ff'); g.addColorStop(1, '#c9dcfb');
+  x.fillStyle = g; x.fillRect(0, 0, r.width, r.height);
+  if (FROST) { const T = Math.max(r.width, 420); x.globalAlpha = .95; x.drawImage(FROST, -Math.random() * 60, -Math.random() * (T - r.height), T, T); x.globalAlpha = 1; }
+  x.fillStyle = '#fff'; for (let i = 0; i < r.width * r.height / 60; i++) { x.globalAlpha = .2 + Math.random() * .5; x.fillRect(Math.random() * r.width, Math.random() * r.height, 1.2, 1.2); }
+  x.globalAlpha = 1;
+  fr = { c, x, n: 0, down: false };
+  $('#tHint').textContent = matchMedia('(pointer:coarse)').matches ? 'Потри иней пальцем, чтобы узнать имя' : 'Проведи курсором по инею, чтобы узнать имя';
+}
+function wipe(e) {
+  if (!fr || fr.locked || S.revealed || (e.pointerType !== 'mouse' && !fr.down)) return;
+  const r = fr.c.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, x = fr.x;
+  x.globalCompositeOperation = 'destination-out';
+  const g = x.createRadialGradient(px, py, 0, px, py, 30); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(.55, 'rgba(0,0,0,.7)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = g; x.beginPath(); x.arc(px, py, 30, 0, 7); x.fill();
+  if (++fr.n % 10 === 0) {
+    const a = x.getImageData(0, 0, fr.c.width, fr.c.height).data; let k = 0, n = 0;
+    for (let i = 3; i < a.length; i += 64) { n++; if (a[i] < 60) k++; }
+    if (k / n > .5) reveal();
+  }
+}
+const fc = $('#frost');
+fc.addEventListener('pointerdown', (e) => { if (fr) { fr.down = true; fc.setPointerCapture(e.pointerId); wipe(e); } });
+fc.addEventListener('pointermove', wipe);
+fc.addEventListener('pointerup', () => { if (fr) fr.down = false; });
+function hideFrost() { fc.style.display = 'none'; $('#tHint').textContent = `Бюджет до ${rub(S.budget)}` + (S.date ? ` · обмен ${dateRu()}` : ''); }
+function reveal() {
+  if (S.revealed || !S.ward || drawing) return; S.revealed = true;
+  const r = $('.nm').getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 90, .55);
+  if (RM) hideFrost(); else fc.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500 }).onfinish = hideFrost;
+  renderDraw(); renderSteps(); setWard();
+}
+
+/* ---------- шаг 4: подопечный ---------- */
+function renderWard() {
+  const W = $('#wardWrap');
+  if (!S.ward || !S.revealed) {
+    W.innerHTML = `<div class="card empty"><h2>Подопечный пока не известен</h2><p class="sub" style="margin:0">Сначала проведи жеребьёвку и сотри иней с имени.</p><button type="button" class="btn" data-go="2">К жеребьёвке</button></div>`; return;
+  }
+  const w = S.ward, dl = daysLeft(), j = joined().length, ready = Math.min(2, j - 1) + (S.bought ? 1 : 0);
+  fitBox();
+  const left = S.budget - boxSum();
+  const list = GIFTS.map((g, i) => ({ g, i, inBox: S.box.includes(i), over: g.price > S.budget, tight: !S.box.includes(i) && g.price <= S.budget && g.price > left })).filter((o) => !S.onlyB || o.inBox || (!o.over && !o.tight));
+  W.innerHTML = `
+  <div class="card ward">${av(w)}<div class="wt"><span>Ты — Тайный Санта для</span><b>${esc(w.gen)}</b></div>
+    <div class="stats"><div class="stat"><small>До обмена</small><b>${isNaN(dl) ? '—' : dl < 0 ? 'прошёл' : dl + ' ' + plural(dl, 'день', 'дня', 'дней')}</b></div>
+    <div class="stat"><small>Лимит</small><b>до ${rub(S.budget)}</b></div></div></div>
+  <div class="cols">
+    <div class="col"><div class="card">
+      <div class="whead"><h2>Вишлист ${esc(w.gen)}</h2><label class="sw"><input type="checkbox" id="onlyB" ${S.onlyB ? 'checked' : ''}><span></span>Только в бюджете</label></div>
+      <p class="sub">Клади в коробку сколько угодно подарков, пока сумма укладывается в лимит ${rub(S.budget)}. Бронь видят все, кроме ${esc(w.gen)}.</p>
+      <div class="grid">${list.map(({ g, i, inBox, over, tight }) => `<div class="gift ${over ? 'over' : ''} ${tight ? 'tight' : ''} ${inBox ? 'booked' : ''}">
+        <img class="photo" src="${g.img}" alt="${esc(g.name)}">${over ? '<span class="flag">Дороже лимита</span>' : ''}
+        <span class="gt">${esc(g.name)}</span><span class="gs">${esc(g.short)}</span><span class="gp">${rub(g.price)}</span>
+        ${inBox ? `<button type="button" class="btn gold" data-book="${i}" aria-label="Убрать из коробки: ${esc(g.name)}">В коробке ✓</button>` : over ? '<button type="button" class="btn" disabled>Вне бюджета</button>' : tight ? `<button type="button" class="btn" disabled>Не хватает ${rub(g.price - left)}</button>` : `<button type="button" class="btn" data-book="${i}">Добавить в коробку</button>`}</div>`).join('')}</div>
+      <p class="sample">Вишлист и подсказки — пример для демонстрации.</p>
+    </div></div>
+    <div class="col">
+      <div class="card"><h2>Подсказки от ${esc(w.gen)}</h2>
+        <dl class="hints"><dt>Любит</dt><dd>Чай, свечи, всё вязаное и уютное</dd><dt>Не любит</dt><dd>Сладкое и резкие запахи</dd><dt>Размер</dt><dd>M · обувь 38</dd><dt>Не дарить</dt><dd>Сувениры с символом года</dd></dl></div>
+      <div class="card"><h2>Анонимный чат</h2><p class="sub">${esc(w.name)} не узнает, кто пишет.</p>
+        <div class="msgs" id="msgs" aria-live="polite"></div>
+        <form class="link" id="chatForm"><input class="inp" id="chatIn" placeholder="Спроси о размере или цвете" aria-label="Сообщение" maxlength="200"><button class="btn">Отправить</button></form></div>
+      <div class="card"><h2>Записка от Санты</h2><p class="sub">Приложится к подарку и подпишется «Твой Тайный Санта».</p>
+        <textarea class="inp" id="noteIn" maxlength="300" placeholder="Пусть этот год будет тёплым, как этот плед…">${esc(S.note)}</textarea>
+        <button type="button" class="btn ghost" id="noteBtn">${S.noteSaved ? 'Записка сохранена ✓' : 'Сохранить записку'}</button></div>
+      <div class="card"><h2>Готовность группы</h2>
+        <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="${j}" aria-valuenow="${ready}"><i style="width:${ready / j * 100}%"></i></div>
+        <p class="sub" style="margin:0"><b style="color:var(--ink)">${ready} из ${j}</b> Сант уже купили подарок. Кто именно — секрет.</p>
+        <label class="sw"><input type="checkbox" id="bought" ${S.bought ? 'checked' : ''}><span></span>Я купил(а) подарок</label></div>
+      <div class="card lock"><h2>Угадай своего Санту</h2>
+        <p class="sub" style="margin:0">${S.date ? dateRu() : 'В день обмена'} каждый попробует угадать, кто ему дарил, а потом все Санты раскроются одновременно.</p>
+        <div class="faces">${joined().filter((p) => !p.me).map((p) => av(p, 's')).join('')}</div></div>
+    </div>
+  </div>`;
+  renderChat();
+}
+function renderChat() {
+  const m = $('#msgs'); if (!m) return;
+  m.innerHTML = S.chat.map((c) => `<div class="msg ${c.typing ? 'them typing' : c.me ? 'me' : 'them'}"><small>${c.me ? 'Ты (анонимно)' : esc(S.ward.name)}</small>${esc(c.t)}</div>`).join('');
+  m.scrollTop = m.scrollHeight;
+}
+$('#wardWrap').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-book]');
+  if (b) { const i = +b.dataset.book; if (S.box.includes(i)) unbox(i); else addToBox(i, b); return; }
+  if (e.target.id === 'noteBtn') { S.note = $('#noteIn').value; S.noteSaved = !!S.note.trim(); e.target.textContent = S.noteSaved ? 'Записка сохранена ✓' : 'Сохранить записку'; }
+});
+$('#wardWrap').addEventListener('change', (e) => {
+  if (e.target.id === 'onlyB') { S.onlyB = e.target.checked; renderWard(); }
+  if (e.target.id === 'bought') { S.bought = e.target.checked; renderWard(); if (S.bought) { burst(innerWidth / 2, innerHeight / 2, 60, .5); toast('Отлично! Группа увидит, что ещё один Санта готов'); } }
+});
+$('#wardWrap').addEventListener('input', (e) => { if (e.target.id === 'noteIn') { S.note = e.target.value; S.noteSaved = false; $('#noteBtn').textContent = 'Сохранить записку'; } });
+$('#wardWrap').addEventListener('submit', (e) => {
+  if (e.target.id !== 'chatForm') return; e.preventDefault();
+  const v = $('#chatIn').value.trim(); if (!v) return; $('#chatIn').value = '';
+  S.chat.push({ me: 1, t: v }); const ty = { me: 0, t: 'печатает…', typing: 1 }; S.chat.push(ty); renderChat();
+  setTimeout(() => { S.chat.splice(S.chat.indexOf(ty), 1); S.chat.push({ me: 0, t: REPLIES[S.replyI++ % REPLIES.length] }); renderChat(); }, 1400);
+});
+
+/* ---------- коробка с подарками ---------- */
+const SPOTS = [{ l: '8%', t: '6%', w: '15%', r: '-18deg' }, { l: '76%', t: '5%', w: '15%', r: '14deg' }, { l: '20%', t: '10%', w: '12%', r: '22deg' }, { l: '64%', t: '9%', w: '13%', r: '-10deg' }, { l: '86%', t: '12%', w: '11%', r: '32deg' }, { l: '-2%', t: '13%', w: '11%', r: '-34deg' }];
+const boxSum = () => S.box.reduce((a, i) => a + GIFTS[i].price, 0);
+function fitBox() { while (S.box.length && boxSum() > S.budget) S.box.pop(); }
+const wardMode = () => S.step === 3 && !!S.ward && S.revealed;
+const heroBox = $('#heroBox'), dock = $('#dock'), dockBtn = $('#dockBtn');
+let shown = 0, phase = 'hero', flying = 0;
+function budgetLine() {
+  const sum = boxSum(), left = S.budget - sum, pct = Math.min(100, sum / S.budget * 100);
+  return { sum, left, bar: `<span class="bbar" role="progressbar" aria-label="Набрано из лимита" aria-valuemin="0" aria-valuemax="${S.budget}" aria-valuenow="${sum}"><i style="width:${pct}%"></i></span>`,
+    leftTxt: left > 0 ? `<span class="bleft">можно ещё ${rub(left)}</span>` : '<span class="bleft full">лимит набран</span>' };
+}
+function renderBox(landing) {
+  const n = S.box.length - flying, visible = Math.min(n, SPOTS.length);
+  document.querySelectorAll('.boxbtn .box').forEach((b) => {
+    b.classList.toggle('has', n > 0);
+    b.querySelector('.bn').textContent = n;
+    b.querySelector('.stars').innerHTML = SPOTS.slice(0, visible).map((p, k) => `<img class="${landing && k >= shown ? 'pop' : ''}" src="star.png" alt="" style="left:${p.l};top:${p.t};width:${p.w};transform:rotate(${p.r});--r:${p.r}">`).join('');
+    if (landing) { b.classList.remove('land'); void b.offsetWidth; b.classList.add('land'); }
+  });
+  shown = visible;
+  const B = budgetLine();
+  $('#heroBudget').innerHTML = `<span>В коробке ${n} ${plural(n, 'подарок', 'подарка', 'подарков')} · <b>${rub(B.sum)}</b> из ${rub(S.budget)}</span>${B.bar}${B.leftTxt}`;
+  $('#dockInfo').innerHTML = `<span><b>${rub(B.sum)}</b> из ${rub(S.budget)}</span>${B.bar}${B.leftTxt}`;
+}
+function setWard() {
+  const on = wardMode();
+  document.body.classList.toggle('ward', on);
+  heroBox.tabIndex = on ? 0 : -1;
+  if (!on) {
+    closePanel();
+    if (phase !== 'hero') { dockBtn.getAnimations().forEach((a) => a.cancel()); dock.classList.remove('on', 'ready'); heroBox.style.visibility = ''; phase = 'hero'; }
+  }
+  renderBox(false); syncDock();
+}
+function flip(dir) {
+  const h = heroBox.getBoundingClientRect(), d = dockBtn.getBoundingClientRect();
+  const from = `translate(${h.left + h.width / 2 - (d.left + d.width / 2)}px,${h.top + h.height / 2 - (d.top + d.height / 2)}px) scale(${h.width / d.width})`;
+  return dockBtn.animate(dir === 'in' ? [{ transform: from }, { transform: 'none' }] : [{ transform: 'none' }, { transform: from }], { duration: RM ? 1 : 700, easing: 'cubic-bezier(.65,0,.25,1)' });
+}
+function syncDock() {
+  const want = wardMode() && heroBox.getBoundingClientRect().top < 40;
+  if (want && phase === 'hero') {
+    phase = 'busy'; dock.classList.add('on'); heroBox.style.visibility = 'hidden';
+    flip('in').onfinish = () => { if (phase !== 'busy') return; phase = 'dock'; dock.classList.add('ready'); syncDock(); };
+  } else if (!want && phase === 'dock') {
+    phase = 'busy'; dock.classList.remove('ready');
+    flip('out').onfinish = () => { if (phase !== 'busy') return; dock.classList.remove('on'); heroBox.style.visibility = ''; phase = 'hero'; syncDock(); };
+  }
+}
+addEventListener('scroll', syncDock, { passive: true });
+addEventListener('resize', syncDock);
+function addToBox(i, btn) {
+  const g = GIFTS[i]; if (g.price > S.budget - boxSum()) return;
+  const b = btn.getBoundingClientRect();
+  S.box.push(i); flying++;
+  renderWard();
+  const target = (phase === 'dock' ? dockBtn : heroBox).getBoundingClientRect();
+  const sx = b.left + b.width / 2, sy = b.top + b.height / 2, ex = target.left + target.width / 2, ey = target.top + target.height * .32;
+  const land = () => {
+    flying = Math.max(0, flying - 1); renderBox(true); burst(ex, ey, 26, .3);
+    const left = S.budget - boxSum();
+    toast(`«${g.name}» в коробке. ${left > 0 ? 'Можно добавить ещё на ' + rub(left) : 'Лимит набран'}`);
+  };
+  if (RM) return land();
+  const star = document.createElement('img'); star.src = 'star.png'; star.alt = '';
+  star.style.cssText = 'position:fixed;left:0;top:0;width:52px;margin:-26px 0 0 -26px;z-index:70;pointer-events:none;filter:drop-shadow(0 0 10px rgba(246,194,103,.8))';
+  document.body.appendChild(star);
+  const mx = (sx + ex) / 2, my = Math.min(sy, ey) - Math.min(220, 60 + Math.hypot(ex - sx, ey - sy) * .25);
+  star.animate([
+    { transform: `translate(${sx}px,${sy}px) scale(.4) rotate(0deg)`, opacity: 0 },
+    { transform: `translate(${sx}px,${sy - 30}px) scale(1.1) rotate(60deg)`, opacity: 1, offset: .12 },
+    { transform: `translate(${mx}px,${my}px) scale(1) rotate(260deg)`, opacity: 1, offset: .5 },
+    { transform: `translate(${ex}px,${ey}px) scale(.45) rotate(540deg)`, opacity: 1 }
+  ], { duration: 900, easing: 'cubic-bezier(.45,0,.55,1)' }).onfinish = () => { star.remove(); land(); };
+}
+function unbox(i) { S.box = S.box.filter((x) => x !== i); renderWard(); renderBox(false); if ($('#ov')) openPanel(); }
+const ICON_GIFT = '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#011030" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>';
+function openPanel() {
+  if (!wardMode()) return;
+  const B = budgetLine(), w = S.ward, again = !!$('#ov'), n = S.box.length;
+  const fits = GIFTS.filter((g, i) => !S.box.includes(i) && g.price <= B.left);
+  const rows = S.box.slice().reverse().map((i, k) => { const g = GIFTS[i]; return `<li class="gitem" style="animation-delay:${again ? 0 : 200 + k * 100}ms${again ? ';animation:none' : ''}"><img src="${g.img}" alt="${esc(g.name)}"><div class="mid"><span class="gnm">${esc(g.name)}</span><span class="ds">${esc(g.short)}</span><span class="pr">${rub(g.price)}</span></div><button type="button" class="btn" data-unbox="${i}" aria-label="Убрать из коробки: ${esc(g.name)}">Убрать</button></li>`; }).join('');
+  $('#modal').innerHTML = `<div class="ov" id="ov"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="pt"${again ? ' style="animation:none"' : ''}>
+    <button type="button" class="x pclose" data-close aria-label="Закрыть">×</button>
+    <div class="phead">${ICON_GIFT}<h2 id="pt">Подарки для ${esc(w.gen)}${n ? ` · ${n}` : ''}</h2></div>
+    ${n ? `<ul class="plist">${rows}</ul>` : `<div class="pempty"><div class="art" aria-hidden="true"><img class="b" src="body.png" alt=""><img class="l" src="lid.png" alt=""></div><h3>В коробке пока нет подарков</h3><p>Добавь подарок из вишлиста ${esc(w.gen)}, и он появится здесь.</p><button type="button" class="btn" data-close>Перейти к вишлисту</button></div>`}
+    <div class="calc"><div class="cc">
+      <div><span>Лимит группы</span><b>${rub(S.budget)}</b></div>
+      <div><span>Набрано · ${n} ${plural(n, 'подарок', 'подарка', 'подарков')}</span><b>${rub(B.sum)}</b></div>
+      <div class="lft${B.left <= 0 ? ' full' : ''}"><span>Можно ещё</span><b>${rub(Math.max(0, B.left))}</b></div>
+      ${B.bar}
+      <p class="fits">${B.left <= 0 ? 'Лимит набран — коробка готова.' : fits.length ? 'Ещё поместится: ' + fits.map((g) => `${esc(g.name.split(' «')[0])} — ${rub(g.price)}`).join(', ') + '.' : 'Из вишлиста больше ничего не помещается в остаток.'}</p>
+    </div></div></div></div>`;
+  if (!again) $('#ov .pclose').focus();
+}
+function closePanel() { $('#modal').innerHTML = ''; }
+heroBox.addEventListener('click', openPanel);
+dockBtn.addEventListener('click', openPanel);
+$('#modal').addEventListener('click', (e) => {
+  if (e.target.id === 'ov' || e.target.closest('[data-close]')) return closePanel();
+  const u = e.target.closest('[data-unbox]'); if (u) unbox(+u.dataset.unbox);
+});
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#ov')) closePanel(); });
+
+/* ---------- снег и искры ---------- */
+const sn = $('#snow'), SX = sn.getContext('2d'), fx = $('#fx'), FX = fx.getContext('2d'); let flakes = [];
+function size() {
+  const d = Math.min(devicePixelRatio || 1, 2);
+  [[sn, SX], [fx, FX]].forEach(([c, x]) => { c.width = innerWidth * d; c.height = innerHeight * d; x.setTransform(d, 0, 0, d, 0, 0); });
+  flakes = Array.from({ length: Math.round(innerWidth / 14) }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 1 + Math.random() * 2.6, v: .25 + Math.random() * .6, ph: Math.random() * 6, a: .4 + Math.random() * .5 }));
+  if (RM) drawSnow(0);
+}
+function drawSnow(t) {
+  SX.clearRect(0, 0, innerWidth, innerHeight); SX.fillStyle = '#fff';
+  for (const f of flakes) {
+    if (!RM) { f.y += f.v; f.x += Math.sin(t / 1600 + f.ph) * .3; if (f.y > innerHeight + 5) { f.y = -5; f.x = Math.random() * innerWidth; } }
+    SX.globalAlpha = f.a; SX.beginPath(); SX.arc(f.x, f.y, f.r, 0, 7); SX.fill();
+  }
+  SX.globalAlpha = 1; if (!RM) requestAnimationFrame(drawSnow);
+}
+const parts = []; let fxOn = false, fxLast = 0;
+function burst(x, y, n, pw) {
+  if (RM) return;
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = pw * (.3 + Math.random() * .9); parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - .25, life: 900 + Math.random() * 900, age: 0, r: 1.2 + Math.random() * 2.2, ph: Math.random() * 6, col: Math.random() < .7 ? '246,194,103' : '255,255,255' }); }
+  if (!fxOn) { fxOn = true; fxLast = performance.now(); requestAnimationFrame(fxTick); }
+}
+function fxTick(now) {
+  const dt = Math.min(40, now - fxLast); fxLast = now; FX.clearRect(0, 0, innerWidth, innerHeight);
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i]; p.age += dt; if (p.age > p.life) { parts.splice(i, 1); continue; }
+    p.vy += .0011 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    const a = (1 - p.age / p.life) * (.6 + .4 * Math.sin(p.age / 45 + p.ph));
+    FX.fillStyle = `rgb(${p.col})`; FX.globalAlpha = a * .3; FX.beginPath(); FX.arc(p.x, p.y, p.r * 3, 0, 7); FX.fill();
+    FX.globalAlpha = a; FX.beginPath(); FX.arc(p.x, p.y, p.r, 0, 7); FX.fill();
+  }
+  FX.globalAlpha = 1;
+  if (parts.length) requestAnimationFrame(fxTick); else fxOn = false;
+}
+size(); addEventListener('resize', size); if (!RM) requestAnimationFrame(drawSnow);
+
+renderInvite(); go(0);
+}
+</script>
+<script>
+/* в самом верху страницы прокрутка вверх уходит наружу — назад к двери */
+{
+  document.documentElement.style.overscrollBehaviorY = 'contain';
+  const send = (d) => { if (parent !== window) try { parent.postMessage({ wlUp: d }, '*'); } catch (e) {} };
+  const modal = () => document.querySelector('.overlay,.ov,.fpanel');
+  addEventListener('wheel', (e) => { if (e.deltaY < 0 && scrollY <= 0 && !modal()) send(e.deltaY); }, { passive: true });
+  let ty = null;
+  addEventListener('touchstart', (e) => { ty = scrollY <= 0 && !modal() ? e.touches[0].clientY : null; }, { passive: true });
+  addEventListener('touchmove', (e) => { if (ty === null) return; const y = e.touches[0].clientY, d = y - ty; ty = y; if (d > 0 && scrollY <= 0) send(-d * 1.6); }, { passive: true });
+}
+</script>
+</body>
+</html>
