@@ -75,19 +75,16 @@ addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{const w=VP.w,l=
 .lights{position:absolute;inset:0;--bok:0}
 .lights i{position:absolute;width:3.4%;aspect-ratio:1;border-radius:50%;
   background:radial-gradient(circle,#fffdf2 0 10%,rgba(255,222,140,.95) 20%,rgba(255,176,64,.45) 40%,transparent 68%);
-  mix-blend-mode:screen;transform:translate(-50%,-50%) scale(calc(1 + var(--bok)*1.8));
+  transform:translate(-50%,-50%) scale(calc(1 + var(--bok)*1.8));
   animation:tw var(--d,2.4s) ease-in-out var(--dl,0s) infinite}
-.lights i.st::before{content:'';position:absolute;inset:-35%;background:
-  linear-gradient(90deg,transparent 46%,rgba(255,240,200,.9) 50%,transparent 54%) center/100% 8% no-repeat,
-  linear-gradient(0deg,transparent 46%,rgba(255,240,200,.9) 50%,transparent 54%) center/8% 100% no-repeat;opacity:calc(1 - var(--bok))}
-@keyframes tw{0%,100%{opacity:.08;scale:.5}40%{opacity:1;scale:1.15}55%{opacity:.9;scale:1}75%{opacity:.35;scale:.75}}
+45%{opacity:1}70%{opacity:.5}}   /* только яркость — дёшево для телефона */
 .flames{position:absolute;inset:0;--bok:0}
-.fl{position:absolute;width:1.15%;height:2.6%;translate:-50% -100%;transform-origin:50% 100%;mix-blend-mode:screen}
+.fl{position:absolute;width:1.15%;height:2.6%;translate:-50% -100%;transform-origin:50% 100%}
 .fl b{position:absolute;inset:0;border-radius:50% 50% 45% 45%/62% 62% 38% 38%;transform-origin:50% 100%;
   background:radial-gradient(ellipse 50% 60% at 50% 72%,#fff 0 22%,#fff1b8 36%,#ffc14d 58%,rgba(255,110,20,.55) 78%,transparent 92%);
-  animation:flick var(--d,1.1s) ease-in-out var(--dl,0s) infinite alternate;filter:blur(.4px)}
+  animation:flick var(--d,1.1s) ease-in-out var(--dl,0s) infinite alternate}
 .fl::before{content:'';position:absolute;left:50%;bottom:10%;width:900%;aspect-ratio:1;translate:-50% 50%;border-radius:50%;
-  background:radial-gradient(circle,rgba(255,196,96,.55),rgba(255,150,50,.18) 35%,transparent 65%);animation:halo var(--h,2.3s) ease-in-out var(--dl,0s) infinite alternate}
+  background:radial-gradient(circle,rgba(255,196,96,.45),rgba(255,150,50,.14) 35%,transparent 65%)}
 @keyframes flick{0%{transform:scale(1,1) skewX(0)}20%{transform:scale(.92,1.12) skewX(-5deg)}40%{transform:scale(1.04,.9) skewX(3deg)}
   60%{transform:scale(.95,1.08) skewX(-2deg)}80%{transform:scale(1.02,.94) skewX(5deg)}100%{transform:scale(.97,1.05) skewX(-3deg)}}
 @keyframes halo{0%{opacity:.7;scale:.9}50%{opacity:1;scale:1.05}100%{opacity:.8;scale:.95}}
@@ -151,7 +148,7 @@ addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{const w=VP.w,l=
 
 <style>
 .ctrl{position:fixed;z-index:20;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid rgba(233,201,164,.35);border-radius:999px;
-  background:rgba(30,6,8,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer;font-size:var(--t-ui);color:#f1dcc0;transition:opacity .4s,background .2s}
+  background:rgba(30,6,8,.78);cursor:pointer;font-size:var(--t-ui);color:#f1dcc0;transition:opacity .4s,background .2s}
 .ctrl:hover{background:rgba(60,10,14,.75)}
 .ctrl svg{width:18px;height:18px}
 #skip{top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right))}
@@ -187,7 +184,7 @@ addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{const w=VP.w,l=
 .keyl .ks{top:666px;height:1325px;transform-origin:50% 0}
 .keyl img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .keyl .ex{filter:brightness(.28) sepia(.6);translate:7px 10px}
-.keyl .sheen{position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,rgba(255,248,215,.75) 48%,rgba(255,255,255,.9) 50%,rgba(255,248,215,.75) 52%,transparent 62%) 0 0/300% 100% no-repeat;mix-blend-mode:overlay;-webkit-mask:var(--m) 0 0/100% 100%;mask:var(--m) 0 0/100% 100%}
+.keyl .sheen{display:none;position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,rgba(255,248,215,.75) 48%,rgba(255,255,255,.9) 50%,rgba(255,248,215,.75) 52%,transparent 62%) 0 0/300% 100% no-repeat;mix-blend-mode:overlay;-webkit-mask:var(--m) 0 0/100% 100%;mask:var(--m) 0 0/100% 100%}
 .keyl .glint{position:absolute;left:304.5px;top:314px;width:1500px;height:1500px;margin:-750px 0 0 -750px;border-radius:50%;background:radial-gradient(circle,rgba(255,220,150,.5),rgba(255,190,90,.14) 42%,transparent 68%);mix-blend-mode:screen;z-index:0}
 .dnight{background:#0a0203;pointer-events:none}
 .glights .g{position:absolute;width:1.3%;aspect-ratio:1;translate:-50% -50%}
@@ -211,7 +208,7 @@ addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{const w=VP.w,l=
 .wallimg{max-width:none;pointer-events:none}
 .spill{pointer-events:none;mix-blend-mode:screen;opacity:0;background:radial-gradient(closest-side,rgba(215,232,255,.75),rgba(180,210,255,.25) 55%,transparent)}
 .glights{pointer-events:none}
-.glights i{position:absolute;width:1.3%;aspect-ratio:1;border-radius:50%;translate:-50% -50%;mix-blend-mode:screen;
+.glights i{position:absolute;width:1.3%;aspect-ratio:1;border-radius:50%;translate:-50% -50%;
   background:radial-gradient(circle,#fffdf0 0 14%,rgba(255,215,130,.9) 28%,rgba(255,170,60,.3) 52%,transparent 70%);
   animation:tw var(--d,2s) ease-in-out var(--dl,0s) infinite}
 .dvig{inset:0;width:100%;height:100%;pointer-events:none;background:radial-gradient(80% 100% at 50% 55%,transparent 50%,rgba(8,0,1,.7))}
@@ -220,11 +217,11 @@ body.passed #intro .stage,body.passed #door .dstage,body.passed .keyc,body.passe
 .dblue{inset:0;width:100%;height:100%;background:linear-gradient(180deg,#b2ccf9,#c9defb);opacity:0}
 </style>
 <div class="keyc" id="keyc"><div class="keyl" id="keyl"><div class="glint"></div>
-  <div class="kp ks" id="kshaft"><img class="ex" src="img/key-shaft.webp" alt=""><img src="img/key-shaft.webp" alt=""><div class="sheen" style="--m:url(img/key-shaft.webp)"></div></div>
-  <div class="kp kb" id="kbow"><img class="ex" src="img/key-bow.webp" alt=""><img src="img/key-bow.webp" alt=""><div class="sheen" style="--m:url(img/key-bow.webp)"></div></div>
+  <div class="kp ks" id="kshaft"><img class="ex" data-src="img/key-shaft.webp" alt=""><img data-src="img/key-shaft.webp" alt=""><div class="sheen" style="--m:url(img/key-shaft.webp)"></div></div>
+  <div class="kp kb" id="kbow"><img class="ex" data-src="img/key-bow.webp" alt=""><img data-src="img/key-bow.webp" alt=""><div class="sheen" style="--m:url(img/key-bow.webp)"></div></div>
 </div></div>
 <div class="cu" id="cu"><div class="cus" id="cus"><img class="cubg" alt=""><div class="cuk" id="cuk"><img id="cukb" alt=""><img id="cukw" alt=""></div></div><div class="cuv"></div></div>
-<img class="keyin" id="keyin" src="img/key-in.webp" alt="">
+<img class="keyin" id="keyin" data-src="img/key-in.webp" alt="">
 <canvas class="sparks" id="sparks"></canvas>
 <section id="door" aria-label="Дверь в вишлист">
   <div class="dstage" id="dstage">
@@ -232,11 +229,11 @@ body.passed #intro .stage,body.passed #door .dstage,body.passed .keyc,body.passe
       <div class="sky" id="sky"></div>
       <canvas class="snowc" id="snowA"></canvas>
       <div class="doors" id="doors">
-        <div class="leaf l" id="leafL"><img src="img/leaf-l.webp" alt=""><div class="sh" style="--m:url(img/leaf-l.webp)"></div><div class="ed"></div></div>
-        <div class="leaf r" id="leafR"><img src="img/leaf-r.webp" alt=""><img class="leafkey" id="leafKey" src="img/key-in.webp" alt=""><div class="sh" style="--m:url(img/leaf-r.webp)"></div><div class="ed"></div></div>
+        <div class="leaf l" id="leafL"><img data-src="img/leaf-l.webp" alt=""><div class="sh" style="--m:url(img/leaf-l.webp)"></div><div class="ed"></div></div>
+        <div class="leaf r" id="leafR"><img data-src="img/leaf-r.webp" alt=""><img class="leafkey" id="leafKey" data-src="img/key-in.webp" alt=""><div class="sh" style="--m:url(img/leaf-r.webp)"></div><div class="ed"></div></div>
       </div>
       <div class="seamglow" id="seamglow"></div>
-      <img class="wallimg" id="wallimg" src="img/wall.webp" alt="Бархатная стена с позолоченной аркой и двустворчатой дверью">
+      <img class="wallimg" id="wallimg" data-src="img/wall.webp" alt="Бархатная стена с позолоченной аркой и двустворчатой дверью">
       <div class="dnight" id="dnight"></div>
       <div class="glights" id="glights"></div>
       <div class="spill" id="spill"></div>
@@ -269,8 +266,8 @@ const io=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,sine=t=>(1-Math.cos(Math.PI*t))/
 
 // ---- garland lights ----
 const GL=[[9.6,32.6],[81.6,23.4],[63.5,7.5],[46.9,9.8],[23.1,15.4],[84.3,55],[53.3,9.6],[43.3,5.2],[34.6,12.8],[61.7,10.7],[23.4,12.1],[6.5,40.9],[69.8,9.6],[55.1,2.4],[89.9,45.1],[37.8,6.9],[19,21.4],[26.3,13.6],[80.7,55.5],[41,11.3],[84.7,27.9],[44.4,11.7],[90,32.6],[14.5,25],[83.5,51.9],[85.8,23.1],[50,7],[18.7,55.2],[19.1,14],[39.8,3.5],[7.8,46.5],[91,38],[44.6,2.3],[77.2,13.2],[8.8,35.8],[18.9,17.7],[89,29.3],[82,20.1],[59.8,4.2],[15.2,17.4],[84.8,18],[56.2,5.2],[91.3,35.1],[76.5,16.4],[80.4,17.6],[11.6,27.8],[25.1,17.7],[12.4,42.6],[33,8.7],[50,9.7],[65.6,12.9],[16.1,50.4],[58.6,11.4],[15.1,55],[60.3,7.2],[15,27.8],[86.8,43.8],[27.2,10.7],[72.1,11.4],[11,47.2]];
-gl.innerHTML=GL.map(([x,y])=>`<span class="g" style="left:${x}%;top:${y}%"><i style="--d:${(1.2+Math.random()*2.2).toFixed(2)}s;--dl:${(-Math.random()*3).toFixed(2)}s"></i></span>`).join('');
-const GS=[...gl.children],gOrd=GL.map(([x])=>Math.abs(x-50));const gMax=Math.max(...gOrd);
+gl.innerHTML=GL.filter((p,i)=>i%5<2).map(([x,y])=>`<span class="g" style="left:${x}%;top:${y}%"><i style="--d:${(1.2+Math.random()*2.2).toFixed(2)}s;--dl:${(-Math.random()*3).toFixed(2)}s"></i></span>`).join('');
+const GLs=GL.filter((p,i)=>i%5<2),GS=[...gl.children],gOrd=GLs.map(([x])=>Math.abs(x-50));const gMax=Math.max(...gOrd);
 
 // ---- snow ----
 function Snow(cv,dens){const c=cv.getContext('2d');let W=0,H=0,f=[];
@@ -430,7 +427,7 @@ function placeKey(t,q){
   const near=seg(t,.6,.8);
   key.style.filter=`drop-shadow(${lerp(0,3,near)}px ${lerp(18,4,near)}px ${lerp(26,5,near)}px rgba(0,0,0,${lerp(.25,.6,near)}))`;
   key.firstChild.style.opacity=(1-seg(t,.58,.64)).toFixed(3);
-  const sp=((now*.35)%1.6)/1.6;SH.forEach(e=>e.style.backgroundPosition=`${lerp(130,-30,sp)}% 0`);
+
   // the key in the lock, seen from the front
   const iu=unit*BW/1624;
   keyin.style.display=flat>0?'block':'none';
@@ -515,7 +512,7 @@ const FL=[[63.28,16.69],[36.32,25.53],[67.2,34.45],[46.08,37.8],[27.05,46.93],[7
 const near=([x,y])=>FL.some(([a,b])=>Math.hypot(x-a,(y-b)*1.25)<3.2);
 flames.innerHTML=FL.map(([x,y])=>`<span class="fl" style="left:${x}%;top:${y-.15}%;--d:${(.45+Math.random()*.5).toFixed(2)}s;--h:${(1.4+Math.random()*1.4).toFixed(2)}s;--dl:${(-Math.random()*2).toFixed(2)}s"><b></b><span class="smk"></span></span>`).join('');
 const FLS=[...flames.children];
-lights.innerHTML=L.filter(p=>!near(p)).map(([x,y],i)=>`<i style="left:${x}%;top:${y}%;--d:${(1.4+Math.random()*2.4).toFixed(2)}s;--dl:${(-Math.random()*4).toFixed(2)}s;${i===0?'width:9%;':''}"${i%4===0?' class="st"':''}></i>`).join('');
+lights.innerHTML=L.filter(p=>!near(p)).filter((p,i)=>i%3===0).map(([x,y],i)=>`<i style="left:${x}%;top:${y}%;--d:${(1.4+Math.random()*2.4).toFixed(2)}s;--dl:${(-Math.random()*4).toFixed(2)}s;${i===0?'width:9%;':''}"${i%4===0?' class="st"':''}></i>`).join('');
 
 // ---------- layout ----------
 const KW=2722,KH=1402,TW=1122,BODY=860/1477;
@@ -666,11 +663,12 @@ if(reduce){intro.style.height='100vh';skip.classList.add('gone')}
 // ---------- preload ----------
 const imgs=[...intro.querySelectorAll('img')];
 Promise.race([
-  Promise.all([...imgs.map(i=>i.decode().catch(()=>{})),document.fonts.ready]),
-  new Promise(r=>setTimeout(r,7000))
+  Promise.all(imgs.map(i=>i.decode().catch(()=>{}))),
+  new Promise(r=>setTimeout(r,4000))
 ]).then(()=>{layout();$('loader').classList.add('done');requestAnimationFrame(loop);
   // сайт за дверью начинает грузиться чуть позже, когда открытка уже на экране
-  setTimeout(loadSite,1500)});
+  setTimeout(loadDoor,200);setTimeout(loadSite,1800)});
+function loadDoor(){document.querySelectorAll('img[data-src]').forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src')})}
 function loadSite(){const f=$('enterIf');if(!f.getAttribute('src'))f.src=f.dataset.src}
 addEventListener('scroll',()=>{if(scrollY>innerHeight)loadSite()},{passive:true});
 addEventListener('vpchange',layout);
