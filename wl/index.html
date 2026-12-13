@@ -137,7 +137,13 @@ function tellWish(v) {
   const msg = { wl: v === 'friends' ? 'friends' : 'my' };
   if (wishReady) fWish.contentWindow.postMessage(msg, '*'); else pending = msg;
 }
-fWish.addEventListener('load', () => { wishReady = true; if (pending) { fWish.contentWindow.postMessage(pending, '*'); pending = null; } });
+function wishHello() { wishReady = true; if (pending) { fWish.contentWindow.postMessage(pending, '*'); pending = null; } }
+fWish.addEventListener('load', wishHello);
+addEventListener('message', (e) => {
+  const d = e.data; if (!d || !d.wlHello) return;
+  if (d.wlHello === 'wish') { wishHello(); if (cur && cur !== 'santa') fWish.contentWindow.postMessage({ wl: cur === 'friends' ? 'friends' : 'my' }, '*'); }
+  if (window.SFX) SFX.relay(); if (typeof vis === 'function') vis();
+});
 
 /* видимость экранов: скрытые экраны ставят снег на паузу; Санта грузится, когда понадобится */
 let active = parent === window;

@@ -71,6 +71,7 @@ addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{const w=VP.w,l=
 .stage{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:#1a0803;contain:strict}
 .stage>*{position:absolute;top:0;left:0}
 .tree{z-index:1}.shade{z-index:2}.env{z-index:3}.keyhole{z-index:4}.vig{z-index:5}.hint{z-index:6}
+@media (max-width:760px){.tree{-webkit-mask:none!important;mask:none!important}.lights i:nth-child(2n){display:none}.glights .g:nth-child(2n){display:none}}
 .tree{will-change:transform;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
 .tree img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .tree .blur{opacity:0}
@@ -383,16 +384,18 @@ function tone(){const ac=window.wlAudio&&window.wlAudio();if(!ac)return;const t=
 function click(){const ac=window.wlAudio&&window.wlAudio();if(!ac)return;const t=ac.currentTime;
   [0,.07].forEach((o,j)=>{const len=ac.sampleRate*.025,b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
     const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=b;f.type='bandpass';f.frequency.value=j?2400:3600;f.Q.value=3;g.gain.value=.6;n.connect(f).connect(g).connect(ac.destination);n.start(t+o)})}
+const GLOW=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);
+  g.addColorStop(0,'rgba(255,246,210,1)');g.addColorStop(.3,'rgba(255,200,100,.6)');g.addColorStop(1,'rgba(255,160,60,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return c})();
 function sparks(t){
   const on=t>0&&t<.34;spk.style.display=on?'block':'none';
   if(!on){if(t<=0&&CR){CH.forEach(c=>c.style.opacity='');CR=null}return}
-  if(!CR){grabChars();O=ornPos();const d=Math.min(devicePixelRatio||1,2);spk.width=vw*d;spk.height=H*d;sx.setTransform(d,0,0,d,0,0)}
+  if(!CR){grabChars();O=ornPos();const d=vw<760?1:Math.min(devicePixelRatio||1,2);spk.width=vw*d;spk.height=H*d;sx.setTransform(d,0,0,d,0,0)}
   sx.clearRect(0,0,vw,H);sx.globalCompositeOperation='lighter';
   CR.forEach((c,i)=>{const a=seg(t,c.d,c.d+.13);CH[i].style.opacity=(1-seg(t,c.d,c.d+.015)).toFixed(2);
     if(a<=0||a>=1)return;const e=io(a),dxx=c.x-O.x,dyy=c.y-O.y,R=Math.hypot(dxx,dyy)*(1-e),th=Math.atan2(dyy,dxx)+e*5+c.ph*.2;
     const x=O.x+Math.cos(th)*R,y=O.y+Math.sin(th)*R*.8,al=Math.sin(a*Math.PI),r=c.sz*(1.2+al);
-    const g=sx.createRadialGradient(x,y,0,x,y,r*4);g.addColorStop(0,`rgba(255,246,210,${al})`);g.addColorStop(.3,`rgba(255,200,100,${al*.6})`);g.addColorStop(1,'rgba(255,160,60,0)');
-    sx.fillStyle=g;sx.beginPath();sx.arc(x,y,r*4,0,6.283);sx.fill();});
+    sx.globalAlpha=al;const Rg=r*4;sx.drawImage(GLOW,x-Rg,y-Rg,Rg*2,Rg*2);});   // готовая искорка вместо пересчёта градиента
+  sx.globalAlpha=1;
 }
 function placeKey(t,q){
   const lk=$('leafKey');lk.style.display=q!==undefined?'block':'none';
@@ -472,7 +475,7 @@ let dLast=0;
 function loop(t){
   if(passed){requestAnimationFrame(loop);return}   // за дверью открытка спит
   // time-based smoothing: the same feel at 30, 60 or 120 fps, never lagging behind on slow screens
-  const dt=dLast?Math.min(.1,(t-dLast)/1000):1/60;dLast=t;const A=1-Math.exp(-dt/.2),Am=1-Math.exp(-dt/.27);
+  const dt=dLast?Math.min(.1,(t-dLast)/1000):1/60;dLast=t;const A=1-Math.exp(-dt/.08),Am=1-Math.exp(-dt/.27);
   const r=door.getBoundingClientRect(),D=wlPullLen();
   const tPt=reduce?1:cl(-r.top/D);tP+=(tPt-tP)*A;if(Math.abs(tPt-tP)<2e-3)tP=tPt;
   if(tP<1&&tP>0){pullDoor(tP);last=-1}
@@ -488,13 +491,15 @@ function loop(t){
   window.doorOpening=passed||(tP>=1&&cur>=T.unlock[0]);
   // страница за дверью появляется только когда створки начинают открываться
   const ev=(tP>=1&&cur>=T.open[0]);enterEl.style.visibility=ev?'visible':'hidden';
-  if(ev!==lastEv){lastEv=ev;try{enterIf.contentWindow.postMessage({wlActive:ev},'*')}catch(e){}}
+  const act=ev&&cur>.97;   // пока сайт виден в проёме и увеличивается, снег в нём стоит — так легче
+  if(act!==lastEv){lastEv=act;try{enterIf.contentWindow.postMessage({wlActive:act},'*')}catch(e){}}
   introStage.style.visibility=tP>=1?'hidden':'';   // ёлка закрыта дверью — не рисуем её
   requestAnimationFrame(loop);
 }
 if(reduce){door.style.height='100vh';door.style.marginTop='0'}
 stage.style.visibility='hidden';
-Promise.all([...door.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))).then(()=>{layout();requestAnimationFrame(loop)});
+// дверь стартует, когда открытка готова (картинки двери грузятся позже и не задерживают старт)
+(function startDoor(){if(!window.wlPullLen||!window.VP||!VP.w)return setTimeout(startDoor,30);layout();requestAnimationFrame(loop)})();
 addEventListener('vpchange',layout);
 }
 </script>
@@ -648,7 +653,7 @@ function pull(t){
 let iLast=0;
 function loop(ts){
   if(document.body.classList.contains('passed')){requestAnimationFrame(loop);return}
-  const dt=iLast&&ts?Math.min(.1,(ts-iLast)/1000):1/60;if(ts)iLast=ts;const A=1-Math.exp(-dt/.2),Am=1-Math.exp(-dt/.27);
+  const dt=iLast&&ts?Math.min(.1,(ts-iLast)/1000):1/60;if(ts)iLast=ts;const A=1-Math.exp(-dt/.08),Am=1-Math.exp(-dt/.27);
   const r=intro.getBoundingClientRect(),D=wlPullLen(),span=intro.offsetHeight-H-D;
   target=reduce?1:cl(-r.top/span);
   tPt=reduce?0:cl((-r.top-span)/D);
@@ -659,7 +664,7 @@ function loop(ts){
   else{if(pulling){pulling=false;dark.style.opacity=0;letter.style.opacity=1;orn.style.opacity=1;FLS.forEach(el=>{el.firstChild.style.opacity='';el.lastChild.style.opacity=0});draw(cur,true)}else draw(cur)}
   requestAnimationFrame(loop);
 }
-skip.addEventListener('click',()=>{scrollTo({top:intro.offsetTop+intro.offsetHeight-H-wlPullLen(),behavior:'auto'})});
+skip.addEventListener('click',()=>{window.loadSiteNow&&window.loadSiteNow();scrollTo({top:intro.offsetTop+intro.offsetHeight-H-wlPullLen(),behavior:'auto'})});
 if(reduce){intro.style.height='100vh';skip.classList.add('gone')}
 
 // ---------- preload ----------
@@ -669,10 +674,13 @@ Promise.race([
   new Promise(r=>setTimeout(r,4000))
 ]).then(()=>{layout();$('loader').classList.add('done');requestAnimationFrame(loop);
   // сайт за дверью начинает грузиться чуть позже, когда открытка уже на экране
-  setTimeout(loadDoor,200);setTimeout(loadSite,1800)});
+  setTimeout(loadDoor,200);
+  // сайт за дверью грузится в спокойный момент, пока человек смотрит на скважину или читает письмо
+  setTimeout(()=>{(window.requestIdleCallback||setTimeout)(()=>loadSite(),{timeout:3000})},2500)});
 function loadDoor(){document.querySelectorAll('img[data-src]').forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src')})}
+window.loadSiteNow=()=>loadSite();
 function loadSite(){const f=$('enterIf');if(!f.getAttribute('src'))f.src=f.dataset.src}
-addEventListener('scroll',()=>{if(scrollY>innerHeight)loadSite()},{passive:true});
+addEventListener('scroll',()=>{const i=document.getElementById('intro');if(scrollY>i.offsetHeight-innerHeight*3.4)loadSite()},{passive:true});
 addEventListener('vpchange',layout);
 document.fonts&&document.fonts.ready.then(()=>{if(H)layout()});
 }
