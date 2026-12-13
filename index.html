@@ -685,19 +685,21 @@ document.fonts&&document.fonts.ready.then(()=>{if(H)layout()});
 </script>
 
 <script>
-/* Музыка открытки: «Тихая ночь» (Silent Night, Ф. Грубер, 1818 — общественное достояние)
+/* Музыка открытки: «В лесу родилась ёлочка» (Л. Бекман, 1905 — общественное достояние)
    в звучании музыкальной шкатулки. Играет до двери; у двери плавно затихает,
    а если человек выключил звук сам — тишина сразу. */
 {
 const btn = document.getElementById('sound');
 let ac = null, master = null, echo = null, next = 0, idx = 0, beat = 0, playing = false, userSet = false;
 const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
-const Q = .5;                                    // доля, сек — неспешно
-const g=79,a=81,e=76,d=86,b=83,c=84,f=89,E=88,F=77,D=74,C=72;   // шкатулка: октава выше
-const SONG=[[g,1.5],[a,.5],[g,1],[e,3],[g,1.5],[a,.5],[g,1],[e,3],[d,2],[d,1],[b,3],[c,2],[c,1],[g,3],
-  [a,2],[a,1],[c,1.5],[b,.5],[a,1],[g,1.5],[a,.5],[g,1],[e,3],[a,2],[a,1],[c,1.5],[b,.5],[a,1],[g,1.5],[a,.5],[g,1],[e,3],
-  [d,2],[d,1],[f,1.5],[d,.5],[b,1],[c,3],[E,3],[c,1],[g,1],[e,1],[g,1.5],[F,.5],[D,1],[C,3],[0,3]];
-const BASS=[60,60,60,60,55,55,60,60,65,65,60,60,65,65,60,60,55,55,60,60,60,55,60,60];  // по такту (3 доли)
+const Q = .3;                                    // восьмая, сек — спокойно
+const BAR = 4;                                   // такт 2/4 = 4 восьмых
+const C=72,F=77,G=79,A=81,B=82,c=84,d=86;
+const SONG=[[C,1],[A,1],[A,1],[G,1],[A,1],[F,1],[C,1],[C,1],     // в лесу родилась ёлочка
+  [C,1],[A,1],[A,1],[B,1],[G,1],[c,3],                            // в лесу она росла
+  [c,1],[d,1],[d,1],[B,1],[B,1],[A,1],[G,1],[F,1],                // зимой и летом стройная
+  [c,1],[A,1],[A,1],[G,1],[F,4],[0,4]];                            // зелёная была
+const BASS=[65,65,65,60,58,65,60,65,65];          // по такту
 function note(t, midi, vol, len) {               // музыкальная шкатулка: мягкий тон и тихий металлический обертон
   const gn = ac.createGain();
   gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(vol, t + .006); gn.gain.exponentialRampToValueAtTime(.0001, t + len);
@@ -716,9 +718,8 @@ function setup() {
 function schedule() {
   while (next < ac.currentTime + .6) {
     const [m, len] = SONG[idx];
-    if (m) note(next, m, .15, Math.max(1.2, len * Q * 2.4));
-    if (Number.isInteger(beat) && beat % 3 === 0) note(next, BASS[(beat / 3) % BASS.length], .06, 3.2);
-    else { const nb = Math.ceil(beat / 3) * 3; if (nb < beat + len) note(next + (nb - beat) * Q, BASS[(nb / 3) % BASS.length], .06, 3.2); }
+    if (m) note(next, m, .15, Math.max(1, len * Q * 3));
+    for (let k = Math.ceil(beat / BAR) * BAR; k < beat + len; k += BAR) note(next + (k - beat) * Q, BASS[(k / BAR) % BASS.length], .06, 2.6);
     next += len * Q; beat += len; idx = (idx + 1) % SONG.length; if (idx === 0) beat = 0;
   }
 }

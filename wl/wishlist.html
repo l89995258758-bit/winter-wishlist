@@ -605,12 +605,12 @@ function sync() {
   if (view === 'my') return;
   const want = window.scrollY > 40;
   if (phase === 'hero' && want) {
-    phase = 'docking'; flipVars();
+    phase = 'docking'; flipVars(); SFX.play('dockDown');
     heroBox.classList.add('hidden'); dock.classList.add('on');
     dockBob.classList.remove('bob');
     dockAnim.className = ''; void dockAnim.offsetWidth; dockAnim.className = 'dock-in';
   } else if (phase === 'docked' && !want) {
-    phase = 'undocking'; flipVars();
+    phase = 'undocking'; flipVars(); SFX.play('dockUp');
     dockBob.classList.remove('bob');
     dockAnim.className = ''; void dockAnim.offsetWidth; dockAnim.className = 'dock-out';
   }

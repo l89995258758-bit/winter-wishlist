@@ -694,10 +694,10 @@ function flip(dir) {
 function syncDock() {
   const want = wardMode() && heroBox.getBoundingClientRect().top < 40;
   if (want && phase === 'hero') {
-    phase = 'busy'; dock.classList.add('on'); heroBox.style.visibility = 'hidden';
+    phase = 'busy'; dock.classList.add('on'); heroBox.style.visibility = 'hidden'; window.SFX && SFX.play('dockDown');
     flip('in').onfinish = () => { if (phase !== 'busy') return; phase = 'dock'; dock.classList.add('ready'); syncDock(); };
   } else if (!want && phase === 'dock') {
-    phase = 'busy'; dock.classList.remove('ready');
+    phase = 'busy'; dock.classList.remove('ready'); window.SFX && SFX.play('dockUp');
     flip('out').onfinish = () => { if (phase !== 'busy') return; dock.classList.remove('on'); heroBox.style.visibility = ''; phase = 'hero'; syncDock(); };
   }
 }

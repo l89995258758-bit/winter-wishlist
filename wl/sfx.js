@@ -48,6 +48,21 @@
     shatter() { const t0 = ac.currentTime;
       noise(t0, .25, .55, 'lowpass', 900, .7); noise(t0, .12, .5, 'highpass', 3500, .7);
       for (let i = 0; i < 22; i++) { const t = t0 + .02 + Math.random() * .9; tone(t, 1800 + Math.random() * 4200, .025 + Math.random() * .035, .25 + Math.random() * .35, 'sine', GLASS); } },
+    /* коробка уменьшается и уезжает вниз экрана: мягкий «вжух» вниз и лёгкий стук */
+    dockDown() { const t = ac.currentTime, n = Math.floor(ac.sampleRate * .6), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+      const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+      s.buffer = b; f.type = 'bandpass'; f.Q.value = 1.4; f.frequency.setValueAtTime(2400, t); f.frequency.exponentialRampToValueAtTime(420, t + .55);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t + .12); g.gain.linearRampToValueAtTime(0, t + .58);
+      s.connect(f).connect(g).connect(out); s.start(t);
+      const o = ac.createOscillator(), go = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(880, t); o.frequency.exponentialRampToValueAtTime(330, t + .5);
+      env(go, t, .05, .05, .55); o.connect(go).connect(out); o.start(t); o.stop(t + .6);
+      tone(t + .6, hz(67), .1, .35, 'sine', [[1, 1], [2, .25]]); },
+    /* коробка возвращается наверх: тот же звук, только вверх и тише */
+    dockUp() { const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(330, t); o.frequency.exponentialRampToValueAtTime(820, t + .45);
+      env(g, t, .05, .06, .5); o.connect(g).connect(out); o.start(t); o.stop(t + .55);
+      noise(t, .45, .06, 'bandpass', 1500, 1); },
     /* пружинящий «джамп» — подарок влетел в коробку */
     jump() { const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
       o.type = 'triangle'; o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(700, t + .1); o.frequency.exponentialRampToValueAtTime(440, t + .2); o.frequency.exponentialRampToValueAtTime(520, t + .28);
