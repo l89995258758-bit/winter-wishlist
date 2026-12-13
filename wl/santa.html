@@ -54,6 +54,7 @@ body{margin:0;min-height:100svh;background:linear-gradient(180deg,var(--page-top
 </style>
 </head>
 <body>
+<script src="sfx.js"></script>
 <canvas id="snow" aria-hidden="true"></canvas>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div class="page"><div class="stage">
@@ -710,7 +711,7 @@ function addToBox(i, btn) {
   const target = (phase === 'dock' ? dockBtn : heroBox).getBoundingClientRect();
   const sx = b.left + b.width / 2, sy = b.top + b.height / 2, ex = target.left + target.width / 2, ey = target.top + target.height * .32;
   const land = () => {
-    flying = Math.max(0, flying - 1); renderBox(true); burst(ex, ey, 26, .3);
+    flying = Math.max(0, flying - 1); renderBox(true); burst(ex, ey, 26, .3); window.SFX && SFX.play('jump');
     const left = S.budget - boxSum();
     toast(`«${g.name}» в коробке. ${left > 0 ? 'Можно добавить ещё на ' + rub(left) : 'Лимит набран'}`);
   };

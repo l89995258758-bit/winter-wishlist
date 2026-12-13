@@ -222,7 +222,7 @@ addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{const w=VP.w,l=
   <div class="kp ks" id="kshaft"><img class="ex" src="img/key-shaft.webp" alt=""><img src="img/key-shaft.webp" alt=""><div class="sheen" style="--m:url(img/key-shaft.webp)"></div></div>
   <div class="kp kb" id="kbow"><img class="ex" src="img/key-bow.webp" alt=""><img src="img/key-bow.webp" alt=""><div class="sheen" style="--m:url(img/key-bow.webp)"></div></div>
 </div></div>
-<div class="cu" id="cu"><div class="cus" id="cus"><img class="cubg" src="img/cu-bg.webp" alt="Крупный план: золотая накладка с замочной скважиной"><div class="cuk" id="cuk"><img id="cukb" src="img/cu-key-body.webp" alt=""><img id="cukw" src="img/cu-key-bow.webp" alt=""></div></div><div class="cuv"></div></div>
+<div class="cu" id="cu"><div class="cus" id="cus"><img class="cubg" alt=""><div class="cuk" id="cuk"><img id="cukb" alt=""><img id="cukw" alt=""></div></div><div class="cuv"></div></div>
 <img class="keyin" id="keyin" src="img/key-in.webp" alt="">
 <canvas class="sparks" id="sparks"></canvas>
 <section id="door" aria-label="Дверь в вишлист">
@@ -555,6 +555,16 @@ function crinkle(dur=.5,vol=.5){
   }
 }
 window.wlAudio=()=>soundOn&&ac?ac:null;
+// письмо выезжает из конверта: мягкий шорох бумаги
+function paperSlide(){
+  if(!soundOn||!ac)return;
+  const t=ac.currentTime,len=Math.floor(ac.sampleRate*.7),b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1);
+  const src=ac.createBufferSource(),bp=ac.createBiquadFilter(),g=ac.createGain();
+  src.buffer=b;bp.type='bandpass';bp.Q.value=.8;bp.frequency.setValueAtTime(900,t);bp.frequency.linearRampToValueAtTime(2400,t+.6);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.12);g.gain.linearRampToValueAtTime(.1,t+.45);g.gain.linearRampToValueAtTime(0,t+.7);
+  src.connect(bp).connect(g).connect(ac.destination);src.start(t);
+}
 // печать отклеивается: ровно два коротких хруста — «бац-бац»
 function crunch2(){
   if(!soundOn||!ac)return;
@@ -569,7 +579,14 @@ function crunch2(){
 soundBtn.addEventListener('click',()=>{
   try{ if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)(); ac.resume(); }catch(e){return}
   soundOn=!soundOn;soundBtn.setAttribute('aria-pressed',soundOn);
+  shareSound();
 });
+// звук общий с сайтом за дверью: кнопка там и кнопка здесь — одно и то же
+function shareSound(){const f=document.getElementById('enterIf');try{f&&f.contentWindow.postMessage({wlSound:soundOn},'*')}catch(e){}}
+document.getElementById('enterIf').addEventListener('load',shareSound);
+addEventListener('message',e=>{const d=e.data;if(d&&typeof d.soundSet==='boolean'&&d.soundSet!==soundOn){
+  try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(err){}
+  soundOn=d.soundSet;soundBtn.setAttribute('aria-pressed',soundOn);soundBtn.classList.add('used');}});
 
 // ---------- timeline ----------
 const T={zoom:[.04,.36],peelTop:[.37,.41],peelBot:[.41,.45],fall:[.45,.52],flap:[.53,.61],letter:[.61,.86],exit:[.87,.98]};
@@ -578,7 +595,7 @@ let cur=0,target=0,last=-1;
 function draw(p,force){
   if(!force&&Math.abs(p-last)<1e-5&&Math.abs(tmx-mx)<1e-3&&Math.abs(tmy-my)<1e-3)return;
   // sound cues, forward only
-  if(p>last){ if(last<T.fall[0]&&p>=T.fall[0])crunch2(); }
+  if(p>last){ if(last<T.fall[0]&&p>=T.fall[0])crunch2(); if(last<T.letter[0]&&p>=T.letter[0])paperSlide(); }
   last=p;
   const z=io(seg(p,...T.zoom)),k=1-z;
   // keyhole: fly through
@@ -668,66 +685,57 @@ document.fonts&&document.fonts.ready.then(()=>{if(H)layout()});
 </script>
 
 <script>
-/* Музыка открытки: «Jingle Bells» (Дж. Пьерпонт, 1857 — общественное достояние),
-   звонкие колокольчики и бубенцы. Играет до двери и плавно затихает, когда дверь начинает открываться. */
+/* Музыка открытки: «Тихая ночь» (Silent Night, Ф. Грубер, 1818 — общественное достояние)
+   в звучании музыкальной шкатулки. Играет до двери; у двери плавно затихает,
+   а если человек выключил звук сам — тишина сразу. */
 {
 const btn = document.getElementById('sound');
-let ac = null, master = null, echo = null, next = 0, idx = 0, beatN = 0, playing = false, userSet = false;
+let ac = null, master = null, echo = null, next = 0, idx = 0, beat = 0, playing = false, userSet = false;
 const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
-const Q = .29;                                  // четверть, сек
-const E=76,G=79,C=72,D=74,F=77;
-const HEAD=[[E,1],[E,1],[E,2],[E,1],[E,1],[E,2],[E,1],[G,1],[C,1.5],[D,.5],[E,4]];
-const SONG=[...HEAD,[F,1],[F,1],[F,1.5],[F,.5],[F,1],[E,1],[E,1],[E,.5],[E,.5],[E,1],[D,1],[D,1],[E,1],[D,2],[G,2],
-            ...HEAD,[F,1],[F,1],[F,1.5],[F,.5],[F,1],[E,1],[E,1],[E,.5],[E,.5],[G,1],[G,1],[F,1],[D,1],[C,4]];
-const CHORDS=[60,60,60,60,65,60,62,67,60,60,60,60,65,60,67,60];   // бас-колокол на каждый такт
-function bell(t, midi, vol, len) {               // глокеншпиль: основной тон + звонкие обертоны
-  const g = ac.createGain();
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + len);
-  [[1, 1], [2.76, .32], [5.4, .12]].forEach(([r, a]) => {
-    const o = ac.createOscillator(), ga = ac.createGain(); o.type = 'sine'; o.frequency.value = hz(midi) * r; ga.gain.value = a;
-    o.connect(ga).connect(g); o.start(t); o.stop(t + len + .05);
-  });
-  g.connect(master); g.connect(echo);
-}
-let noise = null;
-function jingle(t, vol) {                         // бубенцы
-  if (!noise) { const n = Math.floor(ac.sampleRate * .12); noise = ac.createBuffer(1, n, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2); }
-  const s = ac.createBufferSource(), hp = ac.createBiquadFilter(), g = ac.createGain();
-  s.buffer = noise; hp.type = 'highpass'; hp.frequency.value = 6500; g.gain.value = vol;
-  s.connect(hp).connect(g).connect(master); s.start(t);
+const Q = .5;                                    // доля, сек — неспешно
+const g=79,a=81,e=76,d=86,b=83,c=84,f=89,E=88,F=77,D=74,C=72;   // шкатулка: октава выше
+const SONG=[[g,1.5],[a,.5],[g,1],[e,3],[g,1.5],[a,.5],[g,1],[e,3],[d,2],[d,1],[b,3],[c,2],[c,1],[g,3],
+  [a,2],[a,1],[c,1.5],[b,.5],[a,1],[g,1.5],[a,.5],[g,1],[e,3],[a,2],[a,1],[c,1.5],[b,.5],[a,1],[g,1.5],[a,.5],[g,1],[e,3],
+  [d,2],[d,1],[f,1.5],[d,.5],[b,1],[c,3],[E,3],[c,1],[g,1],[e,1],[g,1.5],[F,.5],[D,1],[C,3],[0,3]];
+const BASS=[60,60,60,60,55,55,60,60,65,65,60,60,65,65,60,60,55,55,60,60,60,55,60,60];  // по такту (3 доли)
+function note(t, midi, vol, len) {               // музыкальная шкатулка: мягкий тон и тихий металлический обертон
+  const gn = ac.createGain();
+  gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(vol, t + .006); gn.gain.exponentialRampToValueAtTime(.0001, t + len);
+  [[1, 1], [4.01, .08], [2, .12]].forEach(([r, am]) => { const o = ac.createOscillator(), ga = ac.createGain(); o.type = 'sine'; o.frequency.value = hz(midi) * r; ga.gain.value = am; o.connect(ga).connect(gn); o.start(t); o.stop(t + len + .05); });
+  gn.connect(master); gn.connect(echo);
 }
 function setup() {
   ac = window.wlAudio && window.wlAudio(); if (!ac) return false;
   if (master) return true;
   master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination);
-  echo = ac.createDelay(); echo.delayTime.value = .21; const fb = ac.createGain(); fb.gain.value = .22; const wet = ac.createGain(); wet.gain.value = .18;
-  echo.connect(fb).connect(echo); echo.connect(wet).connect(master);
+  echo = ac.createDelay(); echo.delayTime.value = .33; const fb = ac.createGain(); fb.gain.value = .3; const wet = ac.createGain(); wet.gain.value = .25;
+  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200;
+  echo.connect(lp).connect(fb).connect(echo); lp.connect(wet).connect(master);
   return true;
 }
 function schedule() {
-  while (next < ac.currentTime + .5) {
+  while (next < ac.currentTime + .6) {
     const [m, len] = SONG[idx];
-    bell(next, m, .16, Math.max(.7, len * Q * 2.2));
-    const steps = Math.round(len * 2);              // бубенцы на каждую восьмую, бас — на начало такта
-    for (let k = 0; k < steps; k++) {
-      const tb = next + k * Q / 2, bn = beatN + k / 2;
-      jingle(tb, Number.isInteger(bn) ? .05 : .025);
-      if (Number.isInteger(bn) && bn % 4 === 0) bell(tb, CHORDS[(bn / 4) % 16] - 12, .07, 1.6);
-    }
-    next += len * Q; beatN += len; idx = (idx + 1) % SONG.length;
+    if (m) note(next, m, .15, Math.max(1.2, len * Q * 2.4));
+    if (Number.isInteger(beat) && beat % 3 === 0) note(next, BASS[(beat / 3) % BASS.length], .06, 3.2);
+    else { const nb = Math.ceil(beat / 3) * 3; if (nb < beat + len) note(next + (nb - beat) * Q, BASS[(nb / 3) % BASS.length], .06, 3.2); }
+    next += len * Q; beat += len; idx = (idx + 1) % SONG.length; if (idx === 0) beat = 0;
   }
 }
 function fade(to, sec) { const t = ac.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(Math.max(.0001, master.gain.value), t); master.gain.linearRampToValueAtTime(to, t + sec); }
 let stopAt = 0;
 setInterval(() => {
-  const want = btn.getAttribute('aria-pressed') === 'true' && !window.doorOpening;
+  const userOn = btn.getAttribute('aria-pressed') === 'true';
+  const want = userOn && !window.doorOpening;
   if (want && setup()) {
-    if (!playing) { playing = true; if (next < ac.currentTime) { next = ac.currentTime + .05; idx = 0; beatN = 0; } fade(.9, 1.2); stopAt = 0; }
+    if (!playing) { playing = true; if (next < ac.currentTime) { next = ac.currentTime + .05; idx = 0; beat = 0; } fade(.9, 1.5); stopAt = 0; }
     schedule();
-  } else if (playing && ac) {
-    playing = false; fade(0, 4); stopAt = ac.currentTime + 4;      // плавно затихает за 4 секунды
+  } else if (playing && master) {
+    playing = false;
+    if (!userOn) { fade(0, .03); stopAt = 0; }                 // выключили сами — сразу тишина
+    else { fade(0, 4); stopAt = ac.currentTime + 4; }           // дверь открывается — плавно затихает
   }
-  if (!playing && ac && master && ac.currentTime < stopAt) schedule(); // доигрывает, пока звук гаснет
+  if (!playing && ac && master && ac.currentTime < stopAt) schedule();
 }, 120);
 btn.addEventListener('click', () => { userSet = true; btn.classList.add('used'); }, true);
 /* браузеры разрешают звук только после касания или клика — музыка включается при первом из них */

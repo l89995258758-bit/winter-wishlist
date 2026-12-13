@@ -431,6 +431,7 @@ a.shop{cursor:pointer}
   </div>
 </div>
 <div class="dock" id="dock"><div id="dockAnim"><div id="dockBob" class="shadow"><button type="button" class="boxbtn" id="dockBtn" aria-label="Мои подарки"></button></div></div></div>
+<script src="sfx.js"></script>
 <canvas id="iceFx" aria-hidden="true"></canvas>
 <div id="fxLayer"></div>
 <div id="modalRoot"></div>
@@ -701,7 +702,7 @@ async function reserve(id) {
   await wait(900);
   if (friend !== f0) { S[f0].status[id] = 'reserved'; S[f0].order.push(id); parts.forEach((p) => p.remove()); return; }
   status[id] = 'reserved'; order.push(id); count++;
-  renderBoxes(true);
+  renderBoxes(true); SFX.play('jump');
   lockCard(id);
   await wait(350);
   parts.forEach((p) => p.remove());
@@ -1155,7 +1156,7 @@ async function goView(v) {
 }
 fpick.addEventListener('click', (e) => {
   if (e.target.closest('#allFriends')) return openFriends();
-  const b = e.target.closest('[data-friend]'); if (b) goView(b.dataset.friend);
+  const b = e.target.closest('[data-friend]'); if (b) { if (b.dataset.friend !== view) SFX.play('ding'); goView(b.dataset.friend); }
 });
 addEventListener('message', (e) => { const d = e.data; if (!d || !d.wl) return; goView(d.wl === 'friends' ? lastFriend : 'my'); });
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(renderPick, 150); });
@@ -1196,7 +1197,7 @@ function openFriends() {
   $('#fFind').addEventListener('input', (e) => { fq = e.target.value; $('#fBody').innerHTML = friendRows(); $('#fBody').scrollTop = 0; });
   fp.addEventListener('click', (e) => {
     if (e.target === fp || e.target.closest('[data-fclose]')) return closeFriends();
-    const b = e.target.closest('[data-pick]'); if (b) { const k = b.dataset.pick; closeFriends(); goView(k); }
+    const b = e.target.closest('[data-pick]'); if (b) { const k = b.dataset.pick; if (k !== view) SFX.play('ding'); closeFriends(); goView(k); }
   });
   if (!matchMedia('(pointer:coarse)').matches) $('#fFind').focus(); else $('.close', fp).focus();
   const cur = $('.frow[aria-current="true"]', fp); if (cur) cur.scrollIntoView({ block: 'center' });
@@ -1407,7 +1408,7 @@ function shatter(sheet, holdMs) {
   const shards = makeShards(polys, sheet, o, { push: .3, fall: 420, pop: .12, spin: .007, wave: .32 });
   const rects = cardRects(), t0 = performance.now() + holdMs, CR = cracks.end + 120;
   let released = false;
-  later(() => { rects.forEach((r) => later(() => fadeBlur(r.c, 380), CR + dist(o, [r.cx, r.cy]) * .32 + 120)); }, holdMs);
+  later(() => { window.SFX && SFX.play('crack', cracks.end); rects.forEach((r) => later(() => fadeBlur(r.c, 380), CR + dist(o, [r.cx, r.cy]) * .32 + 120)); }, holdMs);
   setScene({ draw(now, dt, g) {
     const ms = now - t0;
     if (ms < CR) {
@@ -1417,7 +1418,7 @@ function shatter(sheet, holdMs) {
       X.restore(); return;
     }
     if (!released) {
-      released = true; grid.classList.remove('icing');
+      released = true; grid.classList.remove('icing'); window.SFX && SFX.play('shatter');
       goldBurst(o[0], boxLocal()[1], 70, .55, .3);
       heroBoxEl().animate([{ transform: 'none' }, { transform: 'scale(1.08,.94)' }, { transform: 'none' }], { duration: 400, easing: 'cubic-bezier(.3,1.6,.5,1)' });
     }

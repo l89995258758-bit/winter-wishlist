@@ -63,6 +63,14 @@ body{background:linear-gradient(180deg,var(--top),var(--bottom));font-family:'Ro
 @media (max-width:1100px){.again{padding:3px;top:5px;right:8px}.again span{display:none}.again img{width:32px;height:32px}}
 @media (max-width:640px){.again img{width:28px;height:28px}}
 
+/* ---------- кнопка звука: слева на гирлянде ---------- */
+.mute{all:unset;box-sizing:border-box;position:absolute;z-index:2;top:6px;left:14px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+  background:rgba(249,252,255,.88);box-shadow:0 4px 14px rgba(1,16,48,.16);color:var(--ink-2);transition:background .2s,transform .25s cubic-bezier(.3,1.6,.5,1)}
+.mute:hover{background:#fff;transform:translateY(1px)}.mute:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.mute svg{width:22px;height:22px}.mute .on{display:none}.mute[aria-pressed="true"] .on{display:block}.mute[aria-pressed="true"] .off{display:none}
+@media (max-width:1100px){.mute{top:5px;left:8px;width:38px;height:38px}}
+@media (max-width:640px){.mute{width:34px;height:34px}.mute svg{width:18px;height:18px}}
+
 /* ---------- экраны ---------- */
 .screens{position:fixed;left:0;right:0;top:var(--bar);bottom:0}
 .screens iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:transparent;visibility:hidden}
@@ -85,6 +93,10 @@ body{background:linear-gradient(180deg,var(--top),var(--bottom));font-family:'Ro
 <body>
 <header class="bar">
   <div class="garland" aria-hidden="true"></div>
+  <button type="button" class="mute" id="mute" aria-pressed="false" aria-label="Звук" title="Звук">
+    <svg class="off" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h3l4-3v10l-4-3H3z"/><path d="M14 8l4 4M18 8l-4 4"/></svg>
+    <svg class="on" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h3l4-3v10l-4-3H3z"/><path d="M13.5 7.5a3.5 3.5 0 010 5M15.8 5.2a6.8 6.8 0 010 9.6"/></svg>
+  </button>
   <button type="button" class="again" id="again" title="Посмотреть открытку заново" aria-label="Посмотреть открытку заново" hidden><span>Открытка заново</span><img src="../img/seal.webp" alt=""></button>
   <nav class="tabs" aria-label="Разделы">
     <button type="button" class="tag" data-go="my"><img class="star" src="star.png" alt="">
@@ -108,6 +120,7 @@ body{background:linear-gradient(180deg,var(--top),var(--bottom));font-family:'Ro
   <svg class="flake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7"/><path d="M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5M3.6 10.4l3.4-.9-.9-3.4M20.4 13.6l-3.4.9.9 3.4M6.1 17.9l.9-3.4-3.4-.9M17.9 6.1l-.9 3.4 3.4.9"/></svg>
 </div>
 
+<script src="sfx.js"></script>
 <script>
 {
 const $ = (s) => document.querySelector(s);
@@ -148,7 +161,16 @@ function go(v, fromEl) {
     }, 260);
   }, 520);
 }
-tags.forEach((t) => t.addEventListener('click', () => go(t.dataset.go, t)));
+tags.forEach((t) => t.addEventListener('click', () => { if (t.dataset.go !== cur) SFX.play('bulk'); go(t.dataset.go, t); }));
+/* звук: кнопка в полосе; внутри открытки состояние общее с ней */
+const mute = $('#mute');
+document.addEventListener('wlsound', (e) => mute.setAttribute('aria-pressed', String(e.detail)));
+mute.addEventListener('click', () => {
+  const v = !SFX.on; SFX.set(v);
+  if (parent !== window) parent.postMessage({ soundSet: v }, '*');
+  if (v) SFX.play('bulk');
+});
+[fWish, fSanta].forEach((f) => f.addEventListener('load', () => SFX.relay()));
 addEventListener('keydown', (e) => {
   if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
   const i = tags.indexOf(document.activeElement); if (i < 0) return;
