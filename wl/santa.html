@@ -208,9 +208,28 @@ textarea.inp{height:auto;min-height:96px;padding:14px 16px;resize:vertical;line-
 .x:hover{background:var(--row-bg)}
 .count{display:flex;justify-content:space-between;align-items:center;font-size:0.9375rem;color:var(--ink-2)}.count b{color:var(--ink)}
 .pair .h{color:#c7922f;font-weight:700}.pair .pn{font-weight:500}.pair .sp{flex:1}
-.addpair{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}
+.addpair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px}
+.iconbtn{all:unset;box-sizing:border-box;width:52px;height:52px;border-radius:12px;display:grid;place-items:center;cursor:pointer;background:var(--row-bg);color:var(--btn-start);transition:background .2s}
+.iconbtn svg{width:22px;height:22px}.iconbtn:hover{background:#c9dafc}.iconbtn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.pmenu button.ok{color:var(--ink)}.pmenu button.ok:hover,.pmenu button.ok:focus-visible{background:var(--row-bg)}.pmenu button[disabled]{opacity:.5;cursor:default}
+.send.on{opacity:.8;color:var(--btn-start)}.send.done{color:#2e7d32;opacity:1}
+.send .t,.iconbtn .t{display:none}
+/* телефоны и планшеты — иконки и «⋯»; компьютер — обычные кнопки с текстом */
+@media (max-width:1024px){.remind-inline{display:none!important}}
+@media (min-width:1025px){
+  .remind-menu{display:none!important}
+  .chatf.adapt{gap:8px}
+  .chatf.adapt .inp{border-radius:12px;padding-right:16px}
+  .chatf.adapt .send{position:static;translate:none;width:auto;height:52px;padding:0 24px;border-radius:12px;opacity:1;font-size:1.0625rem;font-weight:600;white-space:nowrap;color:var(--btn-text);background:linear-gradient(180deg,var(--btn-start),var(--btn-end))}
+  .chatf.adapt .send:hover{background:linear-gradient(180deg,var(--btn-start-hover),var(--btn-end-hover))}
+  #addForm .send{background:none;color:var(--btn-start);border:1.5px solid var(--btn-start)}#addForm .send:hover{background:color-mix(in srgb,var(--btn-start) 10%,transparent)}
+  #joinLink~.send,#copyBtn.done{color:var(--btn-text)}
+  #addIn~.send{color:var(--btn-start)}
+  .chatf.adapt .send svg,.iconbtn svg{display:none}.chatf.adapt .send .t,.iconbtn .t{display:inline}
+  .iconbtn{width:auto;padding:0 24px;background:none;border:1.5px solid var(--btn-start);font-size:1.0625rem;font-weight:600}
+}
 select.inp{appearance:none;cursor:pointer;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%234a3933' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 14px center;padding-right:36px}
-@media (max-width:600px){.person .badge{display:none}.addpair{grid-template-columns:1fr 1fr}.addpair .btn{grid-column:1/-1}.link{flex-wrap:wrap}.link .btn{flex:1}}
+@media (max-width:600px){.person .badge{display:none}.addpair .inp{padding:0 30px 0 12px;font-size:.9375rem}}
 </style>
 <section class="screen" id="s1" aria-label="Участники">
   <div class="cols">
@@ -218,8 +237,8 @@ select.inp{appearance:none;cursor:pointer;background:#fff url("data:image/svg+xm
       <div class="card">
         <h2>Пригласить друзей</h2>
         <p class="sub">Отправь ссылку в общий чат или добавь человека по имени или почте.</p>
-        <div class="link"><input class="inp" id="joinLink" readonly aria-label="Ссылка-приглашение"><button type="button" class="btn" id="copyBtn">Скопировать</button></div>
-        <form class="link" id="addForm"><input class="inp" id="addIn" placeholder="Имя или e-mail" aria-label="Имя или e-mail" maxlength="40"><button class="btn ghost">Добавить</button></form>
+        <div class="chatf adapt"><input class="inp" id="joinLink" readonly aria-label="Ссылка-приглашение"><button type="button" class="send on" id="copyBtn" aria-label="Скопировать ссылку" title="Скопировать"><span class="t">Скопировать</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg></button></div>
+        <form class="chatf adapt" id="addForm"><input class="inp" id="addIn" placeholder="Имя или e-mail" aria-label="Имя или e-mail" maxlength="40" autocomplete="off"><button class="send" aria-label="Добавить участника" title="Добавить"><span class="t">Добавить</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.5" cy="8" r="3.5"/><path d="M3 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/></svg></button></form>
         <div class="count" id="count"></div>
         <ul class="people" id="people"></ul>
         <p class="sample">Участники — друзья из твоего вишлиста.</p>
@@ -230,7 +249,7 @@ select.inp{appearance:none;cursor:pointer;background:#fff url("data:image/svg+xm
         <h2>Исключения</h2>
         <p class="sub">Пары и супруги не вытянут друг друга.</p>
         <ul class="pairs" id="pairs"></ul>
-        <div class="addpair"><select class="inp" id="pa" aria-label="Первый участник"></select><select class="inp" id="pb" aria-label="Второй участник"></select><button type="button" class="btn ghost" id="addPair">Добавить</button></div>
+        <div class="addpair"><select class="inp" id="pa" aria-label="Первый участник"></select><select class="inp" id="pb" aria-label="Второй участник"></select><button type="button" class="iconbtn" id="addPair" aria-label="Добавить исключение" title="Добавить"><span class="t">Добавить</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
       </div>
     </div>
   </div>
@@ -458,7 +477,7 @@ function renderInvite() {
 $('#joinLink').value = `santa.gift/join/${code}`;
 $('#copyBtn').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText($('#joinLink').value); } catch (_) { $('#joinLink').select(); }
-  $('#copyBtn').textContent = 'Скопировано ✓'; setTimeout(() => { $('#copyBtn').textContent = 'Скопировать'; }, 1800);
+  toast('Ссылка скопирована'); $('#copyBtn').classList.add('done'); setTimeout(() => $('#copyBtn').classList.remove('done'), 1500);
 });
 $('#addForm').addEventListener('submit', (e) => {
   e.preventDefault(); let v = $('#addIn').value.trim(); if (!v) return;
@@ -492,9 +511,10 @@ function renderPeople() {
   const ST = { ok: ['ok', 'В игре'], wait: ['wait', 'Ждём ответа'], no: ['no', 'Не участвует'] };
   const DOTS = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
   const row = (p) => {
-    const sub = p.me ? 'организатор' : p.status === 'wait' ? 'приглашение отправлено' : p.status === 'no' ? (p.f ? 'отказалась' : 'отказался') : '';
-    const remind = p.status === 'wait' ? `<button type="button" class="btn ghost sm" data-act="remind" data-id="${p.id}" ${S.reminded.has(p.id) ? 'disabled' : ''}>${S.reminded.has(p.id) ? 'Напомнили' : 'Напомнить'}</button>` : '';
-    const more = p.me ? '' : `<button type="button" class="more" data-act="more" aria-haspopup="true" aria-expanded="false" aria-label="Действия: ${esc(p.name)}">${DOTS}</button><div class="pmenu" hidden><button type="button" data-act="rm" data-id="${p.id}">Убрать из группы</button></div>`;
+    const sub = p.me ? 'организатор' : p.status === 'wait' ? (S.reminded.has(p.id) ? 'напомнили' : 'ждём ответа') : p.status === 'no' ? (p.f ? 'отказалась' : 'отказался') : '';
+    const remind = p.status === 'wait' ? `<button type="button" class="btn ghost sm remind-inline" data-act="remind" data-id="${p.id}" ${S.reminded.has(p.id) ? 'disabled' : ''}>${S.reminded.has(p.id) ? 'Напомнили' : 'Напомнить'}</button>` : '';
+    const remindItem = p.status === 'wait' ? `<button type="button" class="ok remind-menu" data-act="remind" data-id="${p.id}" ${S.reminded.has(p.id) ? 'disabled' : ''}>${S.reminded.has(p.id) ? 'Уже напомнили' : 'Напомнить'}</button>` : '';
+    const more = p.me ? '' : `<button type="button" class="more" data-act="more" aria-haspopup="true" aria-expanded="false" aria-label="Действия: ${esc(p.name)}">${DOTS}</button><div class="pmenu" hidden>${remindItem}<button type="button" data-act="rm" data-id="${p.id}">Убрать из группы</button></div>`;
     return `<li class="person ${p.status}">${av(p)}<span class="pname">${esc(p.name)}${sub ? `<small>${sub}</small>` : ''}</span>${remind}${more}</li>`;
   };
   const group = (title, list) => list.length ? `<li class="ghead">${title} · ${list.length}</li>` + list.map(row).join('') : '';
