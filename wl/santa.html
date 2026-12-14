@@ -55,7 +55,7 @@ body{margin:0;min-height:100svh;font-family:'Roboto',system-ui,sans-serif;color:
 </style>
 </head>
 <body>
-<script src="sfx.js"></script>
+<script src="sfx.js?v=20261214b"></script>
 <script>addEventListener('message',(e)=>{const d=e.data;if(d&&typeof d.wlShow==='boolean')window.__wlHidden=!d.wlShow});</script>
 <canvas id="snow" aria-hidden="true"></canvas>
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -93,7 +93,7 @@ body.ward .hbud{display:flex}.hbud b,.dinfo b{color:var(--ink);font-weight:700;w
 </style>
 <header>
   <h1>Тайный Санта</h1>
-  <button type="button" class="hero boxbtn" id="heroBox" aria-label="Открыть коробку с подарками" tabindex="-1"><div class="box"><img class="body" src="body.webp" alt=""><div class="stars"></div><img class="lid" src="lid.webp" alt=""><span class="bn"></span></div></button>
+  <button type="button" class="hero boxbtn" id="heroBox" aria-label="Открыть коробку с подарками" tabindex="-1"><div class="box"><img class="body" src="gift-body.webp" alt=""><div class="stars"></div><img class="lid" src="gift-lid.webp" alt=""><span class="bn"></span></div></button>
   <div class="hbud" id="heroBudget" aria-live="polite"></div>
   <p class="lead">Соберите друзей, договоритесь о бюджете и доверьте коробке решить, кто кому дарит. Имена остаются в секрете до самого праздника.</p>
 </header>
@@ -375,7 +375,7 @@ body.ward .toast{bottom:150px}
 @media (max-width:600px){#dockBtn{width:84px}.calc b{font-size:1.125rem}.dinfo{font-size:0.8125rem}}
 @media (max-height:500px){#dockBtn{width:60px}.dock{bottom:8px}.dinfo{padding:6px 10px;margin-bottom:4px}}
 </style>
-<div class="dock" id="dock"><button type="button" class="boxbtn" id="dockBtn" aria-label="Открыть коробку с подарками"><div class="box"><img class="body" src="body.webp" alt=""><div class="stars"></div><img class="lid" src="lid.webp" alt=""><span class="bn"></span></div></button><div class="dinfo" id="dockInfo" aria-live="polite"></div></div>
+<div class="dock" id="dock"><button type="button" class="boxbtn" id="dockBtn" aria-label="Открыть коробку с подарками"><div class="box"><img class="body" src="gift-body.webp" alt=""><div class="stars"></div><img class="lid" src="gift-lid.webp" alt=""><span class="bn"></span></div></button><div class="dinfo" id="dockInfo" aria-live="polite"></div></div>
 <div id="modal"></div>
 <style>
 .toast{position:fixed;left:50%;bottom:24px;translate:-50% 20px;z-index:50;max-width:calc(100vw - 32px);padding:14px 20px;border-radius:14px;background:rgba(23,19,18,.86);color:#fcf6ec;font-size:0.9375rem;font-weight:500;opacity:0;pointer-events:none;transition:opacity .3s,translate .3s}
@@ -767,7 +767,7 @@ function openPanel() {
   $('#modal').innerHTML = `<div class="ov" id="ov"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="pt"${again ? ' style="animation:none"' : ''}>
     <button type="button" class="x pclose" data-close aria-label="Закрыть">×</button>
     <div class="phead">${ICON_GIFT}<h2 id="pt">Подарки для ${esc(w.gen)}${n ? ` · ${n}` : ''}</h2></div>
-    ${n ? `<ul class="plist">${rows}</ul>` : `<div class="pempty"><div class="art" aria-hidden="true"><img class="b" src="body.webp" alt=""><img class="l" src="lid.webp" alt=""></div><h3>В коробке пока нет подарков</h3><p>Добавь подарок из вишлиста ${esc(w.gen)}, и он появится здесь.</p><button type="button" class="btn" data-close>Перейти к вишлисту</button></div>`}
+    ${n ? `<ul class="plist">${rows}</ul>` : `<div class="pempty"><div class="art" aria-hidden="true"><img class="b" src="gift-body.webp" alt=""><img class="l" src="gift-lid.webp" alt=""></div><h3>В коробке пока нет подарков</h3><p>Добавь подарок из вишлиста ${esc(w.gen)}, и он появится здесь.</p><button type="button" class="btn" data-close>Перейти к вишлисту</button></div>`}
     <div class="calc"><div class="cc">
       <div><span>Лимит группы</span><b>${rub(S.budget)}</b></div>
       <div><span>Набрано · ${n} ${plural(n, 'подарок', 'подарка', 'подарков')}</span><b>${rub(B.sum)}</b></div>
